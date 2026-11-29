@@ -10,14 +10,14 @@
  * save-the-date / invite link. Recognising this cookie lets us greet the guest
  * by name and skip the password prompt on a protected site.
  *
- * Scoped to `/w/<slug>` since both the invite flow and the website routes now
- * live under that prefix.
+ * Scoped to `/` (not `/w/<slug>`) so it also reaches the website on its custom
+ * domain, where pages live at the root. The name is already per-website.
  */
 export const householdInviteCookieName = (websiteSubUrl: string): string =>
   `household_invite_${websiteSubUrl}`
 
 /** Path the household invite cookie is scoped to. */
-export const householdInviteCookiePath = (websiteSubUrl: string): string => `/w/${websiteSubUrl}`
+export const householdInviteCookiePath = (_websiteSubUrl: string): string => '/'
 
 /** Per-website access token, set after a successful password unlock. */
 export const websiteAccessCookieName = (websiteSubUrl: string): string =>

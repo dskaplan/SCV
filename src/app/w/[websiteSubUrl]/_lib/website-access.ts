@@ -52,7 +52,9 @@ export async function grantWebsiteAccess(
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
-    path: `/w/${websiteSubUrl}`,
+    // Root path so the cookie also reaches the website on its custom domain; the
+    // name is already per-website, so this cannot clash with other weddings.
+    path: '/',
     maxAge: 60 * 60 * 6,
   })
 

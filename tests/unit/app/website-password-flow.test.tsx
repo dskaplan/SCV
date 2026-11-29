@@ -130,7 +130,7 @@ describe('Website password flow', () => {
       expect.objectContaining({
         httpOnly: true,
         sameSite: 'lax',
-        path: '/w/johnandjane',
+        path: '/',
       })
     )
   })

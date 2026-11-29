@@ -7,6 +7,10 @@ const mockFetchWeddingData = jest.fn()
 const mockCookiesGet = jest.fn()
 const mockNotFound = jest.fn()
 
+jest.mock('~/app/w/[websiteSubUrl]/_lib/website-base-path', () => ({
+  getWebsiteBasePath: async (websiteSubUrl: string) => `/w/${websiteSubUrl}`,
+}))
+
 jest.mock('next/navigation', () => ({
   notFound: () => mockNotFound(),
 }))

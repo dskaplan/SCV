@@ -88,6 +88,27 @@ describe('HouseholdInviteService', () => {
     process.env.BETTER_AUTH_SECRET = originalBetterAuthSecret
   })
 
+  it('should link to the website custom domain when one is configured', async () => {
+    const originalDomains = process.env.CUSTOM_WEBSITE_DOMAINS
+    process.env.CUSTOM_WEBSITE_DOMAINS = 'www.ourwedding.com=harry-and-hermione'
+    const db = createDb()
+    db.household.findFirst.mockResolvedValue({
+      id: 'household-123',
+      weddingId: 'wedding-123',
+      guests: [{ firstName: 'Ada', lastName: 'Lovelace' }],
+    })
+    db.website.findFirst.mockResolvedValue({ subUrl: 'harry-and-hermione' })
+    const service = new HouseholdInviteService(db as never)
+
+    const result = await service.generateInviteLink(authz, 'wedding-123', {
+      householdId: 'household-123',
+      baseUrl: 'https://example.com',
+    })
+    process.env.CUSTOM_WEBSITE_DOMAINS = originalDomains
+
+    expect(result.url).toMatch(/^https:\/\/www\.ourwedding\.com\/save-the-date\/al-[a-z0-9]+$/)
+  })
+
   it('generates a one-year invite link for a household in the active wedding', async () => {
     const db = createDb()
     db.household.findFirst.mockResolvedValue({

@@ -12,10 +12,16 @@ const mockNext = jest.fn(() => ({
   cookies: { set: mockSetCookie },
 }))
 
+const mockRewrite = jest.fn((url: URL, _init?: unknown) => ({
+  headers: new Headers({ 'x-rewrite': url.toString() }),
+  cookies: { set: mockSetCookie },
+}))
+
 jest.mock('next/server', () => ({
   NextResponse: {
     redirect: (url: URL, init?: number | ResponseInit) => mockRedirect(url, init),
     next: (...args: unknown[]) => mockNext(...args),
+    rewrite: (url: URL, init?: unknown) => mockRewrite(url, init),
   },
 }))
 
@@ -61,6 +67,7 @@ describe('proxy', () => {
   beforeEach(() => {
     mockRedirect.mockClear()
     mockNext.mockClear()
+    mockRewrite.mockClear()
     mockSetCookie.mockClear()
     mockGetSessionCookie.mockReset()
   })
@@ -386,5 +393,78 @@ describe('proxy', () => {
     expect(joinLikeResponse.headers.get('location')).toBe(
       'https://example.com/auth/sign-in?callbackUrl=%2Fjoinery'
     )
+  })
+
+  describe('custom website domain', () => {
+    const originalDomains = process.env.CUSTOM_WEBSITE_DOMAINS
+
+    const createCustomDomainRequest = (pathname: string, search = ''): NextRequest => {
+      const request = createRequest(pathname, undefined, search)
+      request.headers.set('host', 'www.ourwedding.com')
+      return { ...request, url: `https://www.ourwedding.com${pathname}${search}` } as NextRequest
+    }
+
+    beforeEach(() => {
+      process.env.CUSTOM_WEBSITE_DOMAINS = 'www.ourwedding.com=hi'
+      mockGetSessionCookie.mockReturnValue(null)
+    })
+
+    afterEach(() => {
+      process.env.CUSTOM_WEBSITE_DOMAINS = originalDomains
+    })
+
+    it('should serve the website home page at the domain root', async () => {
+      const response = await proxy(createCustomDomainRequest('/'))
+
+      expect(response.headers.get('x-rewrite')).toBe('https://www.ourwedding.com/w/hi')
+      expect(mockRedirect).not.toHaveBeenCalled()
+    })
+
+    it('should serve website pages without the /w/<slug> prefix, keeping the query', async () => {
+      const response = await proxy(createCustomDomainRequest('/rsvp', '?step=2'))
+
+      expect(response.headers.get('x-rewrite')).toBe('https://www.ourwedding.com/w/hi/rsvp?step=2')
+    })
+
+    it('should serve save-the-date invite links on the domain', async () => {
+      const response = await proxy(createCustomDomainRequest('/save-the-date/al-abc123'))
+
+      expect(response.headers.get('x-rewrite')).toBe(
+        'https://www.ourwedding.com/w/hi/save-the-date/al-abc123'
+      )
+    })
+
+    it('should redirect old /w/<slug> links to the clean URL', async () => {
+      const response = await proxy(createCustomDomainRequest('/w/hi/rsvp', '?step=2'))
+
+      expect(response.headers.get('location')).toBe('https://www.ourwedding.com/rsvp?step=2')
+      expect(response.status).toBe(308)
+    })
+
+    it('should redirect the bare /w/<slug> link to the domain root', async () => {
+      const response = await proxy(createCustomDomainRequest('/w/hi'))
+
+      expect(response.headers.get('location')).toBe('https://www.ourwedding.com/')
+    })
+
+    it('should keep public API calls working for guests', async () => {
+      await proxy(createCustomDomainRequest('/api/trpc/website.submitPublicRsvpForm'))
+
+      expect(mockRewrite).not.toHaveBeenCalled()
+      expect(mockRedirect).not.toHaveBeenCalled()
+    })
+
+    it('should still require a session for private API calls', async () => {
+      const response = await proxy(createCustomDomainRequest('/api/trpc/guest.getAll'))
+
+      expect(mockRewrite).not.toHaveBeenCalled()
+      expect(response.headers.get('location')).toContain('/auth/sign-in')
+    })
+
+    it('should not rewrite requests on other hosts', async () => {
+      await proxy(createRequest('/rsvp'))
+
+      expect(mockRewrite).not.toHaveBeenCalled()
+    })
   })
 })

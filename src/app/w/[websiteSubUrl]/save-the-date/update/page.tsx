@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server'
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { getWebsiteBasePath } from '~/app/w/[websiteSubUrl]/_lib/website-base-path'
 
 import { HouseholdDetailsForm } from '~/components/website/household-invite/household-details-form'
 import { InvalidHouseholdInvite } from '~/components/website/household-invite/invalid-household-invite'
@@ -75,6 +76,7 @@ export default async function HouseholdSaveTheDateUpdatePage({
   searchParams,
 }: HouseholdSaveTheDateUpdatePageProps) {
   const { websiteSubUrl } = await params
+  const basePath = await getWebsiteBasePath(websiteSubUrl)
   const resolvedSearchParams = await searchParams
   const cookieStore = await cookies()
   const code = cookieStore.get(householdInviteCookieName(websiteSubUrl))?.value
@@ -95,16 +97,16 @@ export default async function HouseholdSaveTheDateUpdatePage({
       )
     } catch (error) {
       if (error instanceof TRPCError && error.code === 'FORBIDDEN') {
-        redirect(`/w/${websiteSubUrl}/save-the-date/update?error=expired`)
+        redirect(`${basePath}/save-the-date/update?error=expired`)
       }
 
       if (error instanceof TRPCError && ['BAD_REQUEST', 'CONFLICT'].includes(error.code)) {
-        redirect(`/w/${websiteSubUrl}/save-the-date/update?error=validation`)
+        redirect(`${basePath}/save-the-date/update?error=validation`)
       }
 
-      redirect(`/w/${websiteSubUrl}/save-the-date/update?error=save`)
+      redirect(`${basePath}/save-the-date/update?error=save`)
     }
-    redirect(`/w/${websiteSubUrl}/save-the-date?updated=1`)
+    redirect(`${basePath}/save-the-date?updated=1`)
   }
 
   return (
@@ -123,7 +125,7 @@ export default async function HouseholdSaveTheDateUpdatePage({
           inviteData={inviteData}
           action={updateHouseholdDetails}
           errorMessage={getErrorMessage(resolvedSearchParams?.error)}
-          inviteHref={`/w/${websiteSubUrl}/save-the-date`}
+          inviteHref={`${basePath}/save-the-date`}
         />
       </section>
     </main>

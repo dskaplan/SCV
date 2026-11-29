@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 import { getLocaleFromCountry, type Locale } from '~/lib/locale/locale-detection'
 import { POSTHOG_PROXY_PATH } from '~/lib/observability/config'
+import { getSubUrlForHost } from '~/lib/website/custom-domains'
 import { reservedWebsiteRootSegmentsSet } from '~/lib/website/reserved-root-segments'
 import { isVoyagePage } from '~/templates/voyage/site'
 
@@ -93,6 +94,35 @@ const buildLocaleResponse = (req: NextRequest, locale: Locale): NextResponse => 
   return response
 }
 
+// On a website's custom domain, serve `/x` from `/w/<subUrl>/x` and send old
+// `/w/<subUrl>/x` links to the clean URL. API calls fall through to the normal
+// gate below so private procedures still need a session.
+const handleCustomDomain = (
+  req: NextRequest,
+  subUrl: string,
+  locale: Locale
+): NextResponse | null => {
+  const { pathname, search } = req.nextUrl
+  if (pathname.startsWith('/api/')) return null
+
+  const prefix = `/w/${subUrl}`
+  if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+    const cleanPath = pathname.slice(prefix.length) || '/'
+    return NextResponse.redirect(new URL(`${cleanPath}${search}`, req.url), 308)
+  }
+
+  const target = `${prefix}${pathname === '/' ? '' : pathname}`
+  if (!isPublicWebsitePath(target)) return null
+
+  const requestHeaders = new Headers(req.headers)
+  requestHeaders.set('X-Locale', locale)
+  const response = NextResponse.rewrite(new URL(`${target}${search}`, req.url), {
+    request: { headers: requestHeaders },
+  })
+  response.cookies.set('locale', locale, { path: '/', maxAge: 60 * 60 * 24 * 365 })
+  return response
+}
+
 export async function proxy(req: NextRequest) {
   const pathname = req.nextUrl.pathname
   if (isPostHogProxyPath(pathname)) {
@@ -103,6 +133,12 @@ export async function proxy(req: NextRequest) {
     langOverride === 'en' || langOverride === 'es'
       ? langOverride
       : getLocaleFromCountry(req.headers.get('x-vercel-ip-country'))
+
+  const customDomainSubUrl = getSubUrlForHost(req.headers.get('host'))
+  if (customDomainSubUrl) {
+    const response = handleCustomDomain(req, customDomainSubUrl, locale)
+    if (response) return response
+  }
 
   if (isPublicPath(pathname)) {
     return buildLocaleResponse(req, locale)

@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { getWebsiteBasePath } from '~/app/w/[websiteSubUrl]/_lib/website-base-path'
 import type { WeddingPageData } from '~/server/domains/website/website.types'
 import { resolveTemplate, TemplateThemeProvider } from '~/templates'
 
@@ -17,7 +18,7 @@ type WeddingSurfaceProps = {
  * builder, so they 404 when the plugin is disabled — only the minimal home page
  * remains public in that state.
  */
-export default function WeddingSurface({
+export default async function WeddingSurface({
   websiteSubUrl,
   weddingData,
   surface,
@@ -26,7 +27,7 @@ export default function WeddingSurface({
     notFound()
   }
 
-  const path = `/w/${websiteSubUrl}`
+  const path = await getWebsiteBasePath(websiteSubUrl)
   const introText = weddingData.website.introText.trim() ? weddingData.website.introText : undefined
   const template = resolveTemplate(weddingData.website.templateId)
   const Surface = template.components[surface]

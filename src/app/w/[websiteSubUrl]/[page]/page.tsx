@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { resolveInvitedHousehold } from '~/app/w/[websiteSubUrl]/_lib/invited-household'
 import { loadVisitorWedding } from '~/app/w/[websiteSubUrl]/_lib/load-visitor-wedding'
 import { grantWebsiteAccess } from '~/app/w/[websiteSubUrl]/_lib/website-access'
+import { getWebsiteBasePath } from '~/app/w/[websiteSubUrl]/_lib/website-base-path'
 import PasswordPage from '~/components/website/password-page'
 import { PersonalizedWelcome } from '~/components/website/personalized-welcome'
 import { resolveTemplate, TemplateThemeProvider } from '~/templates'
@@ -13,6 +14,7 @@ type Props = { params: Promise<{ websiteSubUrl: string; page: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { websiteSubUrl, page } = await params
+  const basePath = await getWebsiteBasePath(websiteSubUrl)
   if (!isVoyagePage(page)) return { title: 'Wedding Website' }
   const { loadResult } = await loadVisitorWedding(websiteSubUrl)
   // Never put wedding data into metadata before the guest has cleared the gate.
@@ -26,12 +28,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${voyagePages[page].title} — ${coupleIdentity(loadResult.weddingData).coupleNames}`,
     description: voyagePages[page].description,
-    icons: [{ rel: 'icon', url: `/w/${websiteSubUrl}/icon`, type: 'image/png', sizes: '32x32' }],
+    icons: [{ rel: 'icon', url: `${basePath}/icon`, type: 'image/png', sizes: '32x32' }],
   }
 }
 
 export default async function VoyagePageRoute({ params }: Props) {
   const { websiteSubUrl, page } = await params
+  const basePath = await getWebsiteBasePath(websiteSubUrl)
   if (!isVoyagePage(page)) return notFound()
   const { loadResult, inviteToken } = await loadVisitorWedding(websiteSubUrl)
   if (loadResult.status === 'not-found') return notFound()
@@ -50,7 +53,7 @@ export default async function VoyagePageRoute({ params }: Props) {
     <TemplateThemeProvider template={template}>
       {invitedHousehold ? <PersonalizedWelcome invitedHousehold={invitedHousehold} /> : null}
       <main>
-        <VoyageContentPage weddingData={weddingData} path={`/w/${websiteSubUrl}`} page={page} />
+        <VoyageContentPage weddingData={weddingData} path={basePath} page={page} />
       </main>
     </TemplateThemeProvider>
   )

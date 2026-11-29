@@ -4,6 +4,10 @@ import Page, { generateMetadata } from '~/app/w/[websiteSubUrl]/[page]/page'
 const mockLoad = jest.fn()
 const mockGrant = jest.fn()
 const mockResolveInvitedHousehold = jest.fn()
+jest.mock('~/app/w/[websiteSubUrl]/_lib/website-base-path', () => ({
+  getWebsiteBasePath: async (websiteSubUrl: string) => `/w/${websiteSubUrl}`,
+}))
+
 jest.mock('~/app/w/[websiteSubUrl]/_lib/load-visitor-wedding', () => ({
   loadVisitorWedding: (...args: unknown[]) => mockLoad(...args),
 }))

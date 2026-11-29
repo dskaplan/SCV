@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-
 import { loadVisitorWedding } from '~/app/w/[websiteSubUrl]/_lib/load-visitor-wedding'
 import { resolveRecognizedRsvpHousehold } from '~/app/w/[websiteSubUrl]/_lib/recognized-rsvp-household'
 import { grantWebsiteAccess } from '~/app/w/[websiteSubUrl]/_lib/website-access'
+import { getWebsiteBasePath } from '~/app/w/[websiteSubUrl]/_lib/website-base-path'
 import { RsvpFormProvider } from '~/components/contexts/rsvp-form-context'
 import MainRsvpForm from '~/components/website/forms/main'
 import PasswordPage from '~/components/website/password-page'
@@ -19,6 +19,7 @@ type RsvpPageProps = {
 
 export async function generateMetadata({ params }: RsvpPageProps): Promise<Metadata> {
   const { websiteSubUrl } = await params
+  const basePath = await getWebsiteBasePath(websiteSubUrl)
   const { loadResult } = await loadVisitorWedding(websiteSubUrl)
 
   // Nested `icon.tsx` route conventions are silently dropped whenever an
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: RsvpPageProps): Promise<Metad
   // Next.js then stops auto-merging file-based icons for the whole subtree.
   // Re-declaring `icons` at this segment reclaims it and points back at our
   // per-website favicon route, matching the wedding page.
-  const iconUrl = `/w/${websiteSubUrl}/icon`
+  const iconUrl = `${basePath}/icon`
 
   let title = 'RSVP'
   if (loadResult.status === 'ready') {
@@ -46,6 +47,7 @@ export async function generateMetadata({ params }: RsvpPageProps): Promise<Metad
 
 export default async function RsvpPage({ params }: RsvpPageProps) {
   const { websiteSubUrl } = await params
+  const basePath = await getWebsiteBasePath(websiteSubUrl)
   const { loadResult, inviteToken } = await loadVisitorWedding(websiteSubUrl)
 
   const verifyWebsitePassword = async (passwordInput: string) => {
@@ -63,7 +65,7 @@ export default async function RsvpPage({ params }: RsvpPageProps) {
   if (!loadResult.weddingData.website.isRsvpEnabled) {
     return (
       <TemplateThemeProvider template={template}>
-        <RsvpNotAcceptingMessage basePath={`/w/${websiteSubUrl}`} />
+        <RsvpNotAcceptingMessage basePath={basePath} />
       </TemplateThemeProvider>
     )
   }
@@ -76,7 +78,7 @@ export default async function RsvpPage({ params }: RsvpPageProps) {
     <RsvpFormProvider recognizedHousehold={recognizedHousehold}>
       <MainRsvpForm
         weddingData={loadResult.weddingData}
-        basePath={`/w/${websiteSubUrl}`}
+        basePath={basePath}
         embedded={template.id === 'voyage' && loadResult.weddingData.websiteBuilderEnabled}
       />
     </RsvpFormProvider>
@@ -85,11 +87,7 @@ export default async function RsvpPage({ params }: RsvpPageProps) {
   return (
     <TemplateThemeProvider template={template}>
       {template.id === 'voyage' && loadResult.weddingData.websiteBuilderEnabled ? (
-        <VoyageSiteShell
-          weddingData={loadResult.weddingData}
-          path={`/w/${websiteSubUrl}`}
-          current='rsvp'
-        >
+        <VoyageSiteShell weddingData={loadResult.weddingData} path={basePath} current='rsvp'>
           {form}
         </VoyageSiteShell>
       ) : (

@@ -17,6 +17,10 @@ const mockGetInviteData = jest.fn()
 const mockUpdateHouseholdDetails = jest.fn()
 const mockGetPublicWeddingSummary = jest.fn()
 
+jest.mock('~/app/w/[websiteSubUrl]/_lib/website-base-path', () => ({
+  getWebsiteBasePath: async (websiteSubUrl: string) => `/w/${websiteSubUrl}`,
+}))
+
 jest.mock('next/headers', () => ({
   cookies: () =>
     Promise.resolve({
@@ -163,11 +167,9 @@ describe('household invite pages', () => {
       expect.stringContaining('household_invite_harry-and-hermione=ab-4f9k2c')
     )
     expect(response.headers.get('set-cookie')).toEqual(expect.stringContaining('Max-Age=31536000'))
-    // Scoped to `/w/<slug>` so the same cookie is sent on the website routes,
-    // letting recognised guests skip the password prompt.
-    expect(response.headers.get('set-cookie')).toEqual(
-      expect.stringContaining('Path=/w/harry-and-hermione;')
-    )
+    // Scoped to `/` so the same cookie is sent on the website routes — including
+    // on a custom domain — letting recognised guests skip the password prompt.
+    expect(response.headers.get('set-cookie')).toEqual(expect.stringContaining('Path=/;'))
   })
 
   it('renders the authenticated save-the-date page with household names and wedding details', async () => {

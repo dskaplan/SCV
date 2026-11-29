@@ -26,7 +26,7 @@ export default function RsvpConfirmation({ basePath, setCurrentStep }: RsvpConfi
       </h2>
       <Link
         className={`my-5 bg-gray-700 py-3 text-center text-white text-xl tracking-wide`}
-        href={basePath}
+        href={basePath || '/'}
       >
         {t('backToHomepage')}
       </Link>

@@ -37,7 +37,7 @@ export default function RsvpNotAcceptingMessage({ basePath }: RsvpNotAcceptingMe
 
         <div className='pt-4'>
           <Button asChild className='w-full' size='lg'>
-            <a href={basePath}>Back to Wedding</a>
+            <a href={basePath || '/'}>Back to Wedding</a>
           </Button>
         </div>
       </div>

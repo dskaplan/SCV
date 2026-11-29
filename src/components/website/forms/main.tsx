@@ -247,7 +247,7 @@ const ProgressBar = ({
             !shouldConfirmRsvpClose({ currentStep, numSteps }) ||
             window.confirm('Are you sure? Your RSVP has not been sent.')
           ) {
-            window.location.href = basePath
+            window.location.href = basePath || '/'
           }
         }}
       >

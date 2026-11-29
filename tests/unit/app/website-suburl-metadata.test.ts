@@ -10,6 +10,10 @@ const mockWeddingWebsite = jest.fn(
     createElement('div', null, websiteSubUrl)
 )
 
+jest.mock('~/app/w/[websiteSubUrl]/_lib/website-base-path', () => ({
+  getWebsiteBasePath: async (websiteSubUrl: string) => `/w/${websiteSubUrl}`,
+}))
+
 jest.mock('~/app/w/[websiteSubUrl]/_lib/load-visitor-wedding', () => ({
   loadVisitorWedding: (...args: unknown[]) => mockLoadVisitorWedding(...args),
 }))

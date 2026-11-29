@@ -4,6 +4,7 @@ import { TRPCError } from '@trpc/server'
 import { z } from 'zod'
 
 import { ANALYTICS_ACTIONS, ANALYTICS_SCOPES, buildEventName } from '~/lib/analytics/events'
+import { getCustomDomainForSubUrl } from '~/lib/website/custom-domains'
 import { createHouseholdInviteCode } from '~/server/application/household-invite/household-invite-code'
 import type { AuthzContext } from '~/server/authz/authorization.types'
 import { requirePermission } from '~/server/authz/permission-checker'
@@ -213,8 +214,13 @@ export class HouseholdInviteService {
     expiresAt.setUTCFullYear(expiresAt.getUTCFullYear() + 1)
     const code = await this.assignInviteCode(household.id, household.guests, expiresAt)
 
+    const customDomain = getCustomDomainForSubUrl(website.subUrl)
+    const websiteUrl = customDomain
+      ? `https://${customDomain}`
+      : `${normalizeBaseUrl(input.baseUrl)}/w/${website.subUrl}`
+
     return {
-      url: `${normalizeBaseUrl(input.baseUrl)}/w/${website.subUrl}/save-the-date/${code}`,
+      url: `${websiteUrl}/save-the-date/${code}`,
       expiresAt,
     }
   }

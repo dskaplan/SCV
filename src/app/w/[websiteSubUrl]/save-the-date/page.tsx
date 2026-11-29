@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
-
 import { formatDateStandard } from '~/app/utils/helpers'
+import { getWebsiteBasePath } from '~/app/w/[websiteSubUrl]/_lib/website-base-path'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
 import { AddToCalendarButtons } from '~/components/website/add-to-calendar-buttons'
@@ -104,6 +104,7 @@ export async function generateMetadata({ params }: SaveTheDatePageProps): Promis
 
 export default async function SaveTheDatePage({ params, searchParams }: SaveTheDatePageProps) {
   const { websiteSubUrl } = await params
+  const basePath = await getWebsiteBasePath(websiteSubUrl)
   const resolvedSearchParams = await searchParams
   const locale = await getLocale()
   const t = await getTranslations('invite')
@@ -237,12 +238,10 @@ export default async function SaveTheDatePage({ params, searchParams }: SaveTheD
 
                 <div className='mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-start'>
                   <Button asChild size='lg'>
-                    <Link href={`/w/${websiteSubUrl}/save-the-date/update`}>
-                      {t('updateDetails')}
-                    </Link>
+                    <Link href={`${basePath}/save-the-date/update`}>{t('updateDetails')}</Link>
                   </Button>
                   <Button asChild size='lg' variant='outline'>
-                    <Link href={`/w/${websiteSubUrl}`}>{t('viewWebsite')}</Link>
+                    <Link href={basePath || '/'}>{t('viewWebsite')}</Link>
                   </Button>
                 </div>
               </CardContent>
