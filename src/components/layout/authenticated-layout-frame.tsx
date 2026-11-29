@@ -57,7 +57,7 @@ export async function AuthenticatedLayoutFrame(props: Readonly<AuthenticatedLayo
       throw error
     }
   }
-  const isEttaConfigured = Boolean(process.env.AI_GATEWAY_API_KEY)
+  const isEttaConfigured = Boolean(process.env.ANTHROPIC_API_KEY)
   const currentUserFirstName = getUserFirstName(session?.user?.name, session?.user?.email)
   const currentUserInitials = getUserInitials(session?.user?.name, session?.user?.email)
 

@@ -1,8 +1,8 @@
 /**
  * Etta Agent — Core streamText() orchestrator
  *
- * Uses the Vercel AI Gateway to route to any supported model provider.
- * Configure via ETTA_MODEL env var (e.g. "anthropic/claude-haiku-4.5").
+ * Calls Claude directly on the Anthropic API (ANTHROPIC_API_KEY).
+ * Configure the model via ETTA_MODEL (e.g. "claude-opus-5-5"); see ~/lib/etta/model.
  *
  * Authorization and attribution contract (must remain true):
  * 1) Permission checks execute as the acting signed-in user (ctx.authz/role-based authz).
@@ -12,10 +12,11 @@
  * still preserving an agent-specific audit trail for observability and governance.
  */
 
-import { gateway } from '@ai-sdk/gateway'
+import { anthropic } from '@ai-sdk/anthropic'
 import { TRPCError } from '@trpc/server'
 import { getHTTPStatusCodeFromError } from '@trpc/server/http'
 import { isStepCount, streamText } from 'ai'
+import { getEttaModelId } from '~/lib/etta/model'
 import { getConciergeTools } from '~/lib/etta/personas/concierge'
 import { getPlannerTools } from '~/lib/etta/personas/planner'
 import type { EttaRequest } from '~/lib/etta/types'
@@ -30,30 +31,28 @@ import {
 } from '~/server/infrastructure/observability/ai-telemetry'
 import { captureServerException } from '~/server/infrastructure/observability/capture-exception'
 
-const DEFAULT_MODEL = 'anthropic/claude-haiku-4.5'
-
-const ADAPTIVE_MODELS = ['anthropic/claude-opus-4.6', 'anthropic/claude-sonnet-4.6']
+// Models from before adaptive thinking (Claude 4.6) take a thinking token budget;
+// newer models reject a budget and use adaptive thinking instead.
+const BUDGET_THINKING_MODELS = ['claude-haiku-4-5', 'claude-sonnet-4-5', 'claude-opus-4-5']
 
 function assertEttaRuntimeConfig() {
-  if (!process.env.AI_GATEWAY_API_KEY) {
-    throw new Error('Etta is not configured: AI_GATEWAY_API_KEY is missing')
+  if (!process.env.ANTHROPIC_API_KEY) {
+    throw new Error('Etta is not configured: ANTHROPIC_API_KEY is missing')
   }
 }
 
 function getAnthropicThinkingOptions(modelId: string) {
-  if (!modelId.startsWith('anthropic/')) return undefined
-
-  if (ADAPTIVE_MODELS.some((m) => modelId.startsWith(m))) {
+  if (BUDGET_THINKING_MODELS.some((m) => modelId.startsWith(m))) {
     return {
       anthropic: {
-        thinking: { type: 'adaptive' as const },
+        thinking: { type: 'enabled' as const, budgetTokens: 5000 },
       },
     }
   }
 
   return {
     anthropic: {
-      thinking: { type: 'enabled' as const, budgetTokens: 5000 },
+      thinking: { type: 'adaptive' as const },
     },
   }
 }
@@ -88,8 +87,8 @@ export async function runEttaAgent(req: EttaRequest) {
       : fullTools
   const system = buildSystemPrompt(ctx, { toolsetMode })
 
-  const modelId = process.env.ETTA_MODEL || DEFAULT_MODEL
-  const model = gateway(modelId)
+  const modelId = getEttaModelId()
+  const model = anthropic(modelId)
   const providerOptions = getAnthropicThinkingOptions(modelId)
 
   // Log inbound request

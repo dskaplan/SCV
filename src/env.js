@@ -44,11 +44,10 @@ export const env = createEnv({
     RESEND_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM: z.string().min(1).default('noreply@oswp.app'),
     // Etta AI Agent
-    AI_GATEWAY_API_KEY: z.string().min(1).optional(), // Vercel AI Gateway API key
     ANTHROPIC_API_KEY: z.string().min(1).optional(),
     OPENAI_API_KEY: z.string().min(1).optional(), // For embeddings (text-embedding-3-small)
     JWT_SECRET: z.string().min(1).optional(), // For guest concierge tokens
-    ETTA_MODEL: z.string().min(1).optional(), // e.g. "anthropic/claude-haiku-4.5" or "openai/gpt-4o"
+    ETTA_MODEL: z.string().min(1).optional(), // Anthropic model ID, e.g. "claude-opus-5-5" (default claude-haiku-4-5)
     // Telegram bot (couple-bot channel)
     TELEGRAM_BOT_TOKEN: z.string().min(1).optional(),
     TELEGRAM_BOT_USERNAME: z.string().min(1).optional(),
@@ -129,7 +128,6 @@ export const env = createEnv({
     BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     EMAIL_FROM: process.env.EMAIL_FROM,
-    AI_GATEWAY_API_KEY: process.env.AI_GATEWAY_API_KEY,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
     JWT_SECRET: process.env.JWT_SECRET,

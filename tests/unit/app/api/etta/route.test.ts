@@ -156,7 +156,7 @@ describe('POST /api/etta error tracking', () => {
 
   it('does not report a deployment without an AI Gateway key (an expected 503)', async () => {
     mockRunEttaAgent.mockRejectedValue(
-      new Error('Etta is not configured: AI_GATEWAY_API_KEY is missing')
+      new Error('Etta is not configured: ANTHROPIC_API_KEY is missing')
     )
 
     const response = await POST(request())

@@ -73,11 +73,10 @@ ANTHROPIC_API_KEY="sk-ant-..."
 JWT_SECRET="your-jwt-secret"   # openssl rand -base64 32
 ```
 
-Or use the Vercel AI Gateway for a single key across providers:
+Etta uses Claude Haiku 4.5 by default. To use a different Claude model, set an Anthropic model ID:
 
 ```bash
-AI_GATEWAY_API_KEY="aigw_..."
-ETTA_MODEL="anthropic/claude-haiku-4.5"
+ETTA_MODEL="claude-opus-5-5"
 ```
 
 ---
@@ -223,8 +222,7 @@ flyctl ssh console -C "npx prisma db push"
 | `BETTER_AUTH_SECRET` | Yes | Session secret — `openssl rand -base64 32` |
 | `NEXT_PUBLIC_APP_URL` | Yes | Your public URL (e.g. `https://wedding.yourdomain.com`) |
 | `ANTHROPIC_API_KEY` | No | Enables Etta AI assistant |
-| `AI_GATEWAY_API_KEY` | No | Vercel AI Gateway key (alternative to Anthropic key) |
-| `ETTA_MODEL` | No | AI model for Etta (default: `anthropic/claude-haiku-4.5`) |
+| `ETTA_MODEL` | No | Anthropic model ID for Etta (default: `claude-haiku-4-5`) |
 | `JWT_SECRET` | No | Required if Etta is enabled — `openssl rand -base64 32` |
 | `BLOB_READ_WRITE_TOKEN` | No | Vercel Blob — enables vendor file uploads |
 | `AWS_S3_BUCKET_NAME` | No | S3 bucket — alternative to Vercel Blob for file storage |
