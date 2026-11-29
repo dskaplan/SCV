@@ -8,10 +8,11 @@
  */
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { format } from 'date-fns'
+import { format, parseISO } from 'date-fns'
 import { Calendar as CalendarIcon, Clock } from 'lucide-react'
 import { useEffect } from 'react'
 import { type Resolver, type SubmitHandler, useForm } from 'react-hook-form'
+import { toLocalCalendarDate } from '~/app/utils/helpers'
 
 import {
   type EventFormData,
@@ -69,7 +70,7 @@ export function ModernEventForm({
     defaultValues: isEditMode
       ? {
           eventName: event.name,
-          date: event.date ? format(new Date(event.date), 'yyyy-MM-dd') : '',
+          date: event.date ? format(toLocalCalendarDate(event.date), 'yyyy-MM-dd') : '',
           startTime: event.startTime ?? '',
           endTime: event.endTime ?? '',
           venue: event.venue ?? '',
@@ -99,7 +100,7 @@ export function ModernEventForm({
         isEditMode
           ? {
               eventName: event.name,
-              date: event.date ? format(new Date(event.date), 'yyyy-MM-dd') : '',
+              date: event.date ? format(toLocalCalendarDate(event.date), 'yyyy-MM-dd') : '',
               startTime: event.startTime ?? '',
               endTime: event.endTime ?? '',
               venue: event.venue ?? '',
@@ -114,7 +115,7 @@ export function ModernEventForm({
   }, [open, event, form, isEditMode])
 
   // Parse date string to Date object for calendar
-  const selectedDate = dateValue ? new Date(dateValue) : undefined
+  const selectedDate = dateValue ? parseISO(dateValue) : undefined
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

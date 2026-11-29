@@ -26,6 +26,21 @@ const mockEvent: EventWithStats = {
 }
 
 describe('EventCard', () => {
+  it('shows the stored calendar date regardless of the browser timezone', () => {
+    render(
+      <EventCard
+        event={mockEvent}
+        onEdit={jest.fn()}
+        onDelete={jest.fn()}
+        onManageGuests={jest.fn()}
+        onManageQuestions={jest.fn()}
+        onToggleCollectRsvp={jest.fn()}
+      />
+    )
+
+    expect(screen.getByText('May 17th, 2027')).toBeInTheDocument()
+  })
+
   it('renders event info and manage guests button', () => {
     const onEdit = jest.fn()
     const onDelete = jest.fn()

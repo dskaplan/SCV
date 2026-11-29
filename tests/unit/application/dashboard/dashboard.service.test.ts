@@ -574,6 +574,13 @@ describe('DashboardService', () => {
       expect(result?.weddingData.date.standardFormat).toContain('2025')
     })
 
+    it('should format the stored calendar date without shifting it into the server timezone', async () => {
+      const result = await getOverview()
+
+      // Event dates are @db.Date (UTC midnight); 2025-06-15 is a Sunday.
+      expect(result?.weddingData.date.standardFormat).toBe('Sunday, Jun 15, 2025')
+    })
+
     it('should calculate days remaining', async () => {
       const result = await getOverview()
 
