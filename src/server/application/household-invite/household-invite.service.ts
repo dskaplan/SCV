@@ -181,6 +181,7 @@ export class HouseholdInviteService {
       select: {
         id: true,
         weddingId: true,
+        inviteCode: true,
         guests: {
           orderBy: { id: 'asc' },
           take: 1,
@@ -210,7 +211,9 @@ export class HouseholdInviteService {
 
     const expiresAt = new Date()
     expiresAt.setUTCFullYear(expiresAt.getUTCFullYear() + 1)
-    const code = await this.assignInviteCode(household.id, household.guests, expiresAt)
+    const code = household.inviteCode
+      ? await this.extendInviteCode(household.id, household.inviteCode, expiresAt)
+      : await this.assignInviteCode(household.id, household.guests, expiresAt)
 
     const customDomain = getCustomDomainForSubUrl(website.subUrl)
     const websiteUrl = customDomain
@@ -223,11 +226,19 @@ export class HouseholdInviteService {
     }
   }
 
+  /** Keeps the household's code so links already sent keep working; only the expiry moves. */
+  private async extendInviteCode(householdId: string, code: string, expiresAt: Date) {
+    await this.db.household.update({
+      where: { id: householdId },
+      data: { inviteCode: code, inviteCodeExpiresAt: expiresAt },
+    })
+    return code
+  }
+
   /**
-   * Assigns a short invite code to the household, retrying on the rare
+   * Assigns a new short invite code to the household, retrying on the rare
    * collision with another household's code (the DB unique constraint is the
-   * source of truth). Reused links keep the same code and just get a fresh
-   * expiry.
+   * source of truth).
    */
   private async assignInviteCode(
     householdId: string,

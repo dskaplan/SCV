@@ -133,6 +133,7 @@ describe('HouseholdInviteService', () => {
       select: {
         id: true,
         weddingId: true,
+        inviteCode: true,
         guests: {
           orderBy: { id: 'asc' },
           take: 1,
@@ -144,6 +145,32 @@ describe('HouseholdInviteService', () => {
       where: { id: 'household-123' },
       data: {
         inviteCode: expect.stringMatching(/^al-[a-z0-9]+$/),
+        inviteCodeExpiresAt: new Date('2027-06-18T12:00:00.000Z'),
+      },
+    })
+  })
+
+  it('keeps the existing invite code when regenerating so links already sent keep working', async () => {
+    const db = createDb()
+    db.household.findFirst.mockResolvedValue({
+      id: 'household-123',
+      weddingId: 'wedding-123',
+      inviteCode: INVITE_CODE,
+      guests: [{ firstName: 'Ada', lastName: 'Lovelace' }],
+    })
+    db.website.findFirst.mockResolvedValue({ subUrl: 'harry-and-hermione' })
+    const service = new HouseholdInviteService(db as never)
+
+    const result = await service.generateInviteLink(authz, 'wedding-123', {
+      householdId: 'household-123',
+      baseUrl: 'https://example.com',
+    })
+
+    expect(result.url).toBe(`https://example.com/w/harry-and-hermione/save-the-date/${INVITE_CODE}`)
+    expect(db.household.update).toHaveBeenCalledWith({
+      where: { id: 'household-123' },
+      data: {
+        inviteCode: INVITE_CODE,
         inviteCodeExpiresAt: new Date('2027-06-18T12:00:00.000Z'),
       },
     })
