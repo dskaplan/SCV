@@ -9,6 +9,7 @@ import Papa from 'papaparse'
 import { z } from 'zod'
 
 import { optionalPhoneSchemaNotNull } from '~/lib/phone/phone-validator'
+import type { CreateHouseholdSchemaInput } from '~/server/domains/household/household.validator'
 
 // ---------------------------------------------------------------------------
 // Schema
@@ -41,6 +42,20 @@ export const guestCsvRowSchema = z.object({
   zipCode: optionalString,
   country: optionalString,
   notes: optionalString,
+  // Rows sharing a household number are imported together; blank means a household of one
+  household: optionalString.pipe(
+    z
+      .string()
+      .trim()
+      .regex(/^\d+$/, 'Household must be a whole number')
+      .transform(Number)
+      .optional()
+  ),
+  tag: optionalString.pipe(z.string().max(20, 'Tag must be 20 characters or less').optional()),
+  plus1: z
+    .enum(['', '0', '1'], { message: 'Plus1 must be 0 or 1' })
+    .optional()
+    .transform((v) => v === '1'),
 })
 
 // ---------------------------------------------------------------------------
@@ -59,24 +74,8 @@ export type ParsedCsvRow = {
 // Template
 // ---------------------------------------------------------------------------
 
-const TEMPLATE_HEADERS = [
-  'firstName',
-  'lastName',
-  'email',
-  'phone',
-  'ageGroup',
-  'address1',
-  'address2',
-  'city',
-  'state',
-  'zipCode',
-  'country',
-  'notes',
-]
-
 const TEMPLATE_CSV =
-  TEMPLATE_HEADERS.join(',') +
-  '\nJohn,Smith,john@example.com,+12025550123,ADULT,123 Main St,,New York,NY,10001,USA,\nJane,Doe,,,,,,,,,,\n'
+  'Firstname,Lastname,Household,Tag,Plus1\nAl,Capone,5,DKFR,0\nBonny,Depaul,5,DKFR,0\nDanny,Wolf,,MLFA,1\n'
 
 export function downloadGuestCsvTemplate() {
   const blob = new Blob([TEMPLATE_CSV], { type: 'text/csv' })
@@ -94,11 +93,17 @@ export function downloadGuestCsvTemplate() {
 
 const MAX_CSV_ROWS = 500
 
+// Lets headers match in any case, e.g. "Firstname" or "PLUS1"
+const HEADER_KEYS: Record<string, string> = Object.fromEntries(
+  Object.keys(guestCsvRowSchema.shape).map((key) => [key.toLowerCase(), key])
+)
+
 export function parseCsvFile(file: File): Promise<ParsedCsvRow[]> {
   return new Promise((resolve, reject) => {
     Papa.parse<GuestCsvRowInput>(file, {
       header: true,
       skipEmptyLines: true,
+      transformHeader: (header) => HEADER_KEYS[header.trim().toLowerCase()] ?? header.trim(),
       complete: ({ data }) => {
         if (data.length > MAX_CSV_ROWS) {
           reject(new Error(`CSV exceeds the ${MAX_CSV_ROWS}-row limit (found ${data.length} rows)`))
@@ -122,5 +127,75 @@ export function parseCsvFile(file: File): Promise<ParsedCsvRow[]> {
         reject(err)
       },
     })
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Grouping rows into households
+// ---------------------------------------------------------------------------
+
+type BuildHouseholdsOptions = {
+  invites: Record<string, string>
+  /** Tag IDs keyed by lowercased tag name */
+  tagIdsByName: Record<string, string>
+}
+
+const PLUS_ONE_NAME = 'Plus One'
+
+/**
+ * Rows with the same Household number become one household (first row is the
+ * primary contact and supplies the address). Plus1 rows get an unnamed tag-along.
+ */
+export function buildHouseholdsFromCsvRows(
+  rows: readonly GuestCsvRowOutput[],
+  { invites, tagIdsByName }: BuildHouseholdsOptions
+): CreateHouseholdSchemaInput[] {
+  const groups = new Map<string, GuestCsvRowOutput[]>()
+  rows.forEach((row, index) => {
+    const key = row.household === undefined ? `row-${index}` : `household-${row.household}`
+    groups.set(key, [...(groups.get(key) ?? []), row])
+  })
+
+  return [...groups.values()].map((members) => {
+    const [primary] = members as [GuestCsvRowOutput, ...GuestCsvRowOutput[]]
+    const guestParty = members.flatMap((row, index) => {
+      const tagId = row.tag ? tagIdsByName[row.tag.toLowerCase()] : undefined
+      const tagIds = tagId ? [tagId] : []
+      const guest = {
+        firstName: row.firstName,
+        lastName: row.lastName,
+        email: row.email,
+        phone: row.phone,
+        ageGroup: row.ageGroup,
+        isPrimaryContact: index === 0,
+        isTagAlong: false,
+        tagIds,
+        invites,
+      }
+      if (!row.plus1) return [guest]
+      return [
+        guest,
+        {
+          firstName: PLUS_ONE_NAME,
+          lastName: '',
+          ageGroup: 'ADULT' as const,
+          isPrimaryContact: false,
+          isTagAlong: true,
+          tagIds,
+          invites,
+        },
+      ]
+    })
+
+    return {
+      address1: primary.address1,
+      address2: primary.address2,
+      city: primary.city,
+      state: primary.state,
+      country: primary.country,
+      zipCode: primary.zipCode,
+      notes: primary.notes,
+      guestParty,
+    }
   })
 }

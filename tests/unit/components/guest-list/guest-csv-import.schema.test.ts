@@ -5,7 +5,11 @@
  * ageGroup coercion, and parseCsvFile() row mapping.
  */
 
-import { guestCsvRowSchema, parseCsvFile } from '~/components/guest-list/guest-csv-import.schema'
+import {
+  buildHouseholdsFromCsvRows,
+  guestCsvRowSchema,
+  parseCsvFile,
+} from '~/components/guest-list/guest-csv-import.schema'
 
 // ---------------------------------------------------------------------------
 // guestCsvRowSchema
@@ -45,6 +49,7 @@ describe('guestCsvRowSchema', () => {
         zipCode: '10001',
         country: 'USA',
         notes: 'Dietary: vegetarian',
+        plus1: false,
       })
     })
 
@@ -412,5 +417,89 @@ describe('parseCsvFile', () => {
 
     expect(rows[0]?.raw.firstName).toBe('John')
     expect(rows[0]?.raw.lastName).toBe('Smith')
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Household / Tag / Plus1 columns
+// ---------------------------------------------------------------------------
+
+describe('Household, Tag and Plus1 columns', () => {
+  function makeCsvFile(content: string): File {
+    return new File([content], 'test.csv', { type: 'text/csv' })
+  }
+
+  const EXAMPLE = [
+    'Firstname,Lastname,Household,Tag,Plus1',
+    'Al,Capone,5,DKFR,0',
+    'Bonny,Depaul,5,DKFR,0',
+    'Danny,Wolf,,MLFA,1',
+    'Ben,Saraf,,MLFR,0',
+  ].join('\n')
+
+  it('should read the columns regardless of header case', async () => {
+    const rows = await parseCsvFile(makeCsvFile(EXAMPLE))
+
+    expect(rows.every((r) => r.valid)).toBe(true)
+    const [al, , danny] = rows
+    if (al?.valid && danny?.valid) {
+      expect(al.data).toMatchObject({ firstName: 'Al', household: 5, tag: 'DKFR', plus1: false })
+      expect(danny.data).toMatchObject({ household: undefined, tag: 'MLFA', plus1: true })
+    }
+  })
+
+  it('should reject a non-integer Household', () => {
+    const result = guestCsvRowSchema.safeParse({ firstName: 'A', lastName: 'B', household: 'x' })
+
+    expect(result.success).toBe(false)
+  })
+
+  it('should reject a Plus1 value other than 0 or 1', () => {
+    const result = guestCsvRowSchema.safeParse({ firstName: 'A', lastName: 'B', plus1: 'yes' })
+
+    expect(result.success).toBe(false)
+  })
+
+  it('should group rows sharing a Household number, first row as primary contact', async () => {
+    const rows = await parseCsvFile(makeCsvFile(EXAMPLE))
+    const valid = rows.flatMap((r) => (r.valid ? [r.data] : []))
+
+    const households = buildHouseholdsFromCsvRows(valid, {
+      invites: { 'event-1': 'Not Invited' },
+      tagIdsByName: { dkfr: 'tag-dkfr', mlfa: 'tag-mlfa', mlfr: 'tag-mlfr' },
+    })
+
+    expect(households).toHaveLength(3)
+    expect(households[0]?.guestParty).toEqual([
+      expect.objectContaining({
+        firstName: 'Al',
+        isPrimaryContact: true,
+        isTagAlong: false,
+        tagIds: ['tag-dkfr'],
+      }),
+      expect.objectContaining({ firstName: 'Bonny', isPrimaryContact: false, isTagAlong: false }),
+    ])
+  })
+
+  it('should give a Plus1 guest an unnamed tag-along in their household', async () => {
+    const rows = await parseCsvFile(makeCsvFile(EXAMPLE))
+    const valid = rows.flatMap((r) => (r.valid ? [r.data] : []))
+
+    const [, danny, ben] = buildHouseholdsFromCsvRows(valid, {
+      invites: {},
+      tagIdsByName: { mlfa: 'tag-mlfa' },
+    })
+
+    expect(danny?.guestParty).toEqual([
+      expect.objectContaining({ firstName: 'Danny', isPrimaryContact: true }),
+      expect.objectContaining({
+        firstName: 'Plus One',
+        lastName: '',
+        isPrimaryContact: false,
+        isTagAlong: true,
+        tagIds: ['tag-mlfa'],
+      }),
+    ])
+    expect(ben?.guestParty).toHaveLength(1)
   })
 })
