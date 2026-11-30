@@ -25,7 +25,6 @@ export type HouseholdInviteGuestInput = {
   firstName: string
   lastName: string | null
   email: string | null
-  phone: string | null
 }
 
 export type UpdateHouseholdInviteInput = {
@@ -128,7 +127,6 @@ const normalizeUpdateInput = (input: UpdateHouseholdInviteInput): UpdateHousehol
       firstName,
       lastName: normalizeOptionalText(guest.lastName) ?? '',
       email: optionalEmailSchema.parse(guest.email),
-      phone: normalizeOptionalText(guest.phone),
     }
   })
 
@@ -417,7 +415,6 @@ export class HouseholdInviteService {
                 firstName: guest.firstName,
                 lastName: guest.lastName ?? '',
                 email: guest.email,
-                phone: guest.phone,
               },
             })
 

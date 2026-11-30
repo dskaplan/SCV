@@ -342,14 +342,12 @@ describe('HouseholdInviteService', () => {
             firstName: 'Ada',
             lastName: 'Lovelace',
             email: 'ada@example.com',
-            phone: null,
           },
           {
             guestId: 2,
             firstName: 'Grace',
             lastName: 'Hopper',
             email: 'grace@example.com',
-            phone: null,
           },
         ],
       })
@@ -357,7 +355,7 @@ describe('HouseholdInviteService', () => {
     expect(db.$transaction).not.toHaveBeenCalled()
   })
 
-  it('updates only the scoped household and guests with normalized details', async () => {
+  it('updates only the scoped household and guests with normalized details, leaving phone untouched', async () => {
     const db = createDb()
     db.website.findFirst.mockResolvedValue({ weddingId: 'wedding-123' })
     db.household.findFirst.mockResolvedValue(inviteHousehold)
@@ -378,7 +376,6 @@ describe('HouseholdInviteService', () => {
             firstName: ' Ada ',
             lastName: ' Lovelace ',
             email: ' ADA@EXAMPLE.COM ',
-            phone: ' +1 555 0100 ',
           },
         ],
       })
@@ -409,7 +406,6 @@ describe('HouseholdInviteService', () => {
         firstName: 'Ada',
         lastName: 'Lovelace',
         email: 'ada@example.com',
-        phone: '+1 555 0100',
       },
     })
   })
@@ -436,7 +432,6 @@ describe('HouseholdInviteService', () => {
           firstName: ' Ada ',
           lastName: ' Lovelace ',
           email: ' ADA@EXAMPLE.COM ',
-          phone: ' +1 555 0100 ',
         },
       ],
     })
@@ -465,7 +460,6 @@ describe('HouseholdInviteService', () => {
           firstName: 'Ada',
           lastName: 'Lovelace',
           email: 'ada@example.com',
-          phone: '+1 555 0100',
         },
       ],
     })
@@ -492,7 +486,6 @@ describe('HouseholdInviteService', () => {
             firstName: 'Ada',
             lastName: 'Lovelace',
             email: 'ada@example.com',
-            phone: null,
           },
         ],
       })
@@ -533,14 +526,12 @@ describe('HouseholdInviteService', () => {
             firstName: 'Ada',
             lastName: 'Lovelace',
             email: 'shared@example.com',
-            phone: null,
           },
           {
             guestId: 2,
             firstName: 'Grace',
             lastName: 'Hopper',
             email: ' Shared@Example.com ',
-            phone: null,
           },
         ],
       })

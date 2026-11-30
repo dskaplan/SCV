@@ -50,7 +50,6 @@ const parseUpdateFormData = (formData: FormData): UpdateHouseholdInviteInput => 
       firstName: stringValue(formData, `guest-${guestId}-firstName`) ?? '',
       lastName: stringValue(formData, `guest-${guestId}-lastName`) ?? '',
       email: stringValue(formData, `guest-${guestId}-email`),
-      phone: stringValue(formData, `guest-${guestId}-phone`),
     })),
   }
 }
@@ -115,7 +114,7 @@ export default async function HouseholdSaveTheDateUpdatePage({
         <p className='mb-3 font-mono text-muted-foreground text-xs uppercase tracking-[0.28em]'>
           Save the date
         </p>
-        <h1 className='font-display text-5xl italic leading-none'>Update our details</h1>
+        <h1 className='font-display text-5xl italic leading-none'>Update your details</h1>
         <p className='mt-5 max-w-xl font-sans text-muted-foreground leading-7'>
           Please confirm the names and mailing address we should use for future physical
           invitations.

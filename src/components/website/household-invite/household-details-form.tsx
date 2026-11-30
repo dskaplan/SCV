@@ -2,12 +2,10 @@
 
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
 
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
-import { PhoneInput } from '~/components/ui/phone-input'
 import { HouseholdSubmitButton } from '~/components/website/household-invite/household-submit-button'
 import type { HouseholdInviteData } from '~/server/application/household-invite/household-invite.service'
 
@@ -27,10 +25,6 @@ export function HouseholdDetailsForm({
   inviteHref,
 }: Readonly<HouseholdDetailsFormProps>) {
   const t = useTranslations('household')
-  const [phones, setPhones] = useState<Record<number, string>>(() =>
-    Object.fromEntries(inviteData.guests.map((guest) => [guest.id, valueOrEmpty(guest.phone)]))
-  )
-
   return (
     <form action={action} className='mt-10 space-y-10'>
       {errorMessage ? (
@@ -77,22 +71,6 @@ export function HouseholdDetailsForm({
                     name={`guest-${guest.id}-email`}
                     type='email'
                     defaultValue={valueOrEmpty(guest.email)}
-                  />
-                </div>
-                <div className='space-y-2'>
-                  <Label htmlFor={`guest-${guest.id}-phone`}>{t('phone')}</Label>
-                  <input
-                    type='hidden'
-                    name={`guest-${guest.id}-phone`}
-                    value={phones[guest.id] ?? ''}
-                  />
-                  <PhoneInput
-                    id={`guest-${guest.id}-phone`}
-                    value={phones[guest.id] || undefined}
-                    onChange={(nextValue) =>
-                      setPhones((current) => ({ ...current, [guest.id]: nextValue ?? '' }))
-                    }
-                    className='w-full'
                   />
                 </div>
               </div>
