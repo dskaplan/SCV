@@ -318,6 +318,15 @@ export class GuestRepository {
   }
 
   /**
+   * Count tag-along guests by IDs constrained to a wedding scope
+   */
+  async countTagAlongsByIdsInWedding(weddingId: string, guestIds: number[]): Promise<number> {
+    return this.db.guest.count({
+      where: { weddingId, isTagAlong: true, id: { in: guestIds } },
+    })
+  }
+
+  /**
    * Count guests by IDs constrained to a wedding scope
    */
   async countByIdsInWedding(weddingId: string, guestIds: number[]): Promise<number> {

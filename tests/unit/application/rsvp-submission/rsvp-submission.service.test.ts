@@ -18,7 +18,9 @@ import { RsvpSubmissionService } from '~/server/application/rsvp-submission/rsvp
 import { requirePermission } from '~/server/authz/permission-checker'
 import {
   GuestRepository,
+  mockCountTagAlongsByIdsInWedding,
   mockCountByIdsInWedding as mockGuestCountByIdsInWedding,
+  mockUpdate as mockGuestUpdate,
   resetMocks as resetGuestMocks,
 } from '~/server/domains/guest/guest.repository'
 import {
@@ -374,5 +376,60 @@ describe('RsvpSubmissionService', () => {
         ],
       })
     ).rejects.toBeInstanceOf(TRPCError)
+  })
+
+  describe('naming plus-ones', () => {
+    const submission = {
+      subUrl: 'ash-and-jamie',
+      rsvpResponses: [
+        { eventId: 'event-123', guestId: 1, rsvp: 'Attending' },
+        { eventId: 'event-123', guestId: 2, rsvp: 'Attending' },
+      ],
+      answersToQuestions: [],
+    }
+
+    it('saves the name a guest gives their plus-one', async () => {
+      mockGuestCountByIdsInWedding.mockResolvedValue(2)
+      mockCountByWeddingAndGuestEventPairs.mockResolvedValue(2)
+      mockCountTagAlongsByIdsInWedding.mockResolvedValue(1)
+
+      await expect(
+        service.submitPublicRsvp({
+          ...submission,
+          tagAlongNames: [{ guestId: 2, firstName: 'Sam', lastName: 'Rivera' }],
+        })
+      ).resolves.toEqual({ success: true })
+
+      expect(mockGuestUpdate).toHaveBeenCalledWith(2, { firstName: 'Sam', lastName: 'Rivera' })
+    })
+
+    it('refuses to rename a guest who is not a tag-along', async () => {
+      mockGuestCountByIdsInWedding.mockResolvedValue(2)
+      mockCountByWeddingAndGuestEventPairs.mockResolvedValue(2)
+      mockCountTagAlongsByIdsInWedding.mockResolvedValue(0)
+
+      await expect(
+        service.submitPublicRsvp({
+          ...submission,
+          tagAlongNames: [{ guestId: 1, firstName: 'Hacked', lastName: '' }],
+        })
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' })
+      expect(mockGuestUpdate).not.toHaveBeenCalled()
+      expect(mockDb.$transaction).not.toHaveBeenCalled()
+    })
+
+    it('refuses to rename a plus-one who is not part of this RSVP', async () => {
+      mockGuestCountByIdsInWedding.mockResolvedValue(2)
+      mockCountByWeddingAndGuestEventPairs.mockResolvedValue(2)
+      mockCountTagAlongsByIdsInWedding.mockResolvedValue(1)
+
+      await expect(
+        service.submitPublicRsvp({
+          ...submission,
+          tagAlongNames: [{ guestId: 99, firstName: 'Sam', lastName: '' }],
+        })
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' })
+      expect(mockGuestUpdate).not.toHaveBeenCalled()
+    })
   })
 })

@@ -73,8 +73,18 @@ export const submitRsvpSchema = z
 
 export type SubmitRsvpSchemaInput = z.infer<typeof submitRsvpSchema>
 
+/**
+ * A name the guest gives their unnamed plus-one (tag-along) while RSVPing
+ */
+export const tagAlongNameSchema = z.object({
+  guestId: z.number().int(),
+  firstName: z.string().trim().min(1, 'First name is required').max(100),
+  lastName: z.string().trim().max(100).default(''),
+})
+
 export const submitPublicRsvpSchema = submitRsvpSchema.extend({
   subUrl: z.string().min(1, 'Sub URL is required'),
+  tagAlongNames: z.array(tagAlongNameSchema).max(20).optional(),
   // The public RSVP submission is scoped by subUrl (the wedding website the guest
   // is RSVPing on). A token is only present when the guest arrived via a shared
   // self-fill link, so it's optional.

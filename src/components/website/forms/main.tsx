@@ -204,6 +204,10 @@ export default function MainRsvpForm({
             ...(token ? { token } : {}),
             rsvpResponses: rsvpFormData.rsvpResponses,
             answersToQuestions: rsvpFormData.answersToQuestions,
+            tagAlongNames: Object.entries(rsvpFormData.tagAlongNames).map(([guestId, name]) => ({
+              guestId: Number(guestId),
+              ...name,
+            })),
           })
         }}
       >

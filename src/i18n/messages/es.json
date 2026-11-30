@@ -55,6 +55,8 @@
     "accepted": "Aceptado",
     "decline": "Declinar",
     "declined": "Declinado",
+    "plusOneFirstName": "Nombre de tu acompañante",
+    "plusOneLastName": "Apellido de tu acompañante",
     "sendRsvpTitle": "¡último paso! envía tu confirmación de asistencia a la boda de {brideFirstName} & {groomFirstName}",
     "sendEmailConfirmation": "Enviarme una confirmación por correo electrónico",
     "emailPlaceholder": "Correo electrónico",

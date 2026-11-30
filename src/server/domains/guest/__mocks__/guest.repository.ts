@@ -57,6 +57,7 @@ export const mockExists = jest.fn()
 export const mockBelongsToWedding = jest.fn()
 export const mockCountByWeddingId = jest.fn()
 export const mockCountByIdsInWedding = jest.fn()
+export const mockCountTagAlongsByIdsInWedding = jest.fn()
 
 export const GuestRepository = jest.fn().mockImplementation(() => ({
   findById: mockFindById,
@@ -76,6 +77,7 @@ export const GuestRepository = jest.fn().mockImplementation(() => ({
   belongsToWedding: mockBelongsToWedding,
   countByWeddingId: mockCountByWeddingId,
   countByIdsInWedding: mockCountByIdsInWedding,
+  countTagAlongsByIdsInWedding: mockCountTagAlongsByIdsInWedding,
 }))
 
 // Helper to reset all mocks
@@ -97,5 +99,6 @@ export const resetMocks = (): void => {
   mockBelongsToWedding.mockReset()
   mockCountByWeddingId.mockReset()
   mockCountByIdsInWedding.mockReset()
+  mockCountTagAlongsByIdsInWedding.mockReset()
   GuestRepository.mockClear()
 }

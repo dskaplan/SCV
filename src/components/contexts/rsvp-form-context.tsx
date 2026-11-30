@@ -18,11 +18,15 @@ interface SelectedHousehold extends H {
   guests: Array<Guest & { invitations: Invitation[] }>
 }
 
+export type TagAlongName = { firstName: string; lastName: string }
+
 type RsvpFormState = {
   matchedHouseholds?: HouseholdSearch
   selectedHousehold?: SelectedHousehold
   rsvpResponses: RsvpFormResponse[]
   answersToQuestions: AnswerWithType[]
+  /** Names guests gave their plus-ones (tag-alongs), keyed by guest ID */
+  tagAlongNames: Record<number, TagAlongName>
   weddingData: Partial<RsvpPageData>
   /**
    * True when the guest was identified from their save-the-date invite cookie,
@@ -37,6 +41,7 @@ const INITIAL_STATE: RsvpFormState = {
   // selectedHousehold: null,
   rsvpResponses: [],
   answersToQuestions: [],
+  tagAlongNames: {},
   weddingData: {
     groomFirstName: '',
     groomLastName: '',

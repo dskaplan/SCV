@@ -5,6 +5,7 @@
 import {
   answerToQuestionSchema,
   rsvpResponseSchema,
+  submitPublicRsvpSchema,
   submitRsvpSchema,
 } from '~/server/application/rsvp-submission/rsvp-submission.validator'
 
@@ -282,6 +283,32 @@ describe('submitRsvpSchema', () => {
     }
 
     const result = submitRsvpSchema.safeParse(invalidInput)
+    expect(result.success).toBe(false)
+  })
+})
+
+describe('submitPublicRsvpSchema tagAlongNames', () => {
+  const base = { subUrl: 'ash-and-jamie', rsvpResponses: [], answersToQuestions: [] }
+
+  it('should allow omitting plus-one names', () => {
+    expect(submitPublicRsvpSchema.parse(base).tagAlongNames).toBeUndefined()
+  })
+
+  it('should trim names and default lastName to empty', () => {
+    const parsed = submitPublicRsvpSchema.parse({
+      ...base,
+      tagAlongNames: [{ guestId: 2, firstName: '  Sam ' }],
+    })
+
+    expect(parsed.tagAlongNames).toEqual([{ guestId: 2, firstName: 'Sam', lastName: '' }])
+  })
+
+  it('should reject a blank first name', () => {
+    const result = submitPublicRsvpSchema.safeParse({
+      ...base,
+      tagAlongNames: [{ guestId: 2, firstName: '   ' }],
+    })
+
     expect(result.success).toBe(false)
   })
 })

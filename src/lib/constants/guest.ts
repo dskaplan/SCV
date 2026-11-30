@@ -20,3 +20,6 @@ export const AGE_GROUP_OPTIONS = [
   { value: 'TEEN', label: 'Teen (13-17 years)' },
   { value: 'ADULT', label: 'Adult (18+ years)' },
 ] as const
+
+/** First name given to a tag-along added without a name, e.g. from the CSV Plus1 column */
+export const UNNAMED_TAG_ALONG_NAME = 'Plus One'

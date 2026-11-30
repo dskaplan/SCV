@@ -55,6 +55,8 @@
     "accepted": "Accepted",
     "decline": "Decline",
     "declined": "Declined",
+    "plusOneFirstName": "Your guest's first name",
+    "plusOneLastName": "Your guest's last name",
     "sendRsvpTitle": "last step! send your rsvp to {brideFirstName} & {groomFirstName}'s wedding",
     "sendEmailConfirmation": "Send me an RSVP confirmation by email",
     "emailPlaceholder": "Email",

@@ -14,6 +14,7 @@ jest.mock('~/components/contexts/rsvp-form-context', () => ({
     selectedHousehold: undefined,
     rsvpResponses: [],
     answersToQuestions: [],
+    tagAlongNames: {},
   }),
   useUpdateRsvpForm: () => jest.fn(),
 }))
@@ -219,6 +220,7 @@ describe('Main RSVP layout', () => {
       subUrl: 'our-wedding',
       rsvpResponses: [],
       answersToQuestions: [],
+      tagAlongNames: [],
     })
 
     act(() => {

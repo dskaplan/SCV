@@ -17,7 +17,7 @@ import type {
 } from '~/server/application/rsvp-submission/rsvp-submission.validator'
 import type { AuthzContext } from '~/server/authz/authorization.types'
 import { requirePermission } from '~/server/authz/permission-checker'
-import type { GuestRepository } from '~/server/domains/guest/guest.repository'
+import { GuestRepository } from '~/server/domains/guest/guest.repository'
 import type { HouseholdRepository } from '~/server/domains/household/household.repository'
 import { InvitationRepository } from '~/server/domains/invitation/invitation.repository'
 import { QuestionRepository } from '~/server/domains/question/question.repository'
@@ -50,11 +50,41 @@ export class RsvpSubmissionService {
   async submitPublicRsvp(data: SubmitPublicRsvpSchemaInput): Promise<{ success: boolean }> {
     const weddingId = await this.resolvePublicSubmitWeddingId(data.subUrl, data.token)
     await this.ensureSubmissionBelongsToWedding(weddingId, data)
+    await this.ensureTagAlongNamesAreRenamable(weddingId, data)
 
-    return this.submitRsvp({
-      rsvpResponses: data.rsvpResponses,
-      answersToQuestions: data.answersToQuestions,
-    })
+    return this.submitRsvp(
+      {
+        rsvpResponses: data.rsvpResponses,
+        answersToQuestions: data.answersToQuestions,
+      },
+      data.tagAlongNames ?? []
+    )
+  }
+
+  /**
+   * A guest may only name a plus-one that is a tag-along in this wedding and
+   * part of the RSVP they're sending, never rename an invited guest.
+   */
+  private async ensureTagAlongNamesAreRenamable(
+    weddingId: string,
+    data: Pick<SubmitPublicRsvpSchemaInput, 'rsvpResponses' | 'tagAlongNames'>
+  ): Promise<void> {
+    const tagAlongNames = data.tagAlongNames ?? []
+    if (tagAlongNames.length === 0) return
+
+    const respondingGuestIds = new Set(data.rsvpResponses.map((response) => response.guestId))
+    const ids = [...new Set(tagAlongNames.map((name) => name.guestId))]
+    const allResponding = ids.every((id) => respondingGuestIds.has(id))
+    const tagAlongCount = allResponding
+      ? await this.guestRepo.countTagAlongsByIdsInWedding(weddingId, ids)
+      : 0
+
+    if (tagAlongCount !== ids.length || ids.length !== tagAlongNames.length) {
+      throw new TRPCError({
+        code: 'FORBIDDEN',
+        message: 'Invalid RSVP submission scope for token',
+      })
+    }
   }
 
   /**
@@ -89,10 +119,20 @@ export class RsvpSubmissionService {
     })
   }
 
-  async submitRsvp(data: SubmitRsvpSchemaInput): Promise<{ success: boolean }> {
+  async submitRsvp(
+    data: SubmitRsvpSchemaInput,
+    tagAlongNames: NonNullable<SubmitPublicRsvpSchemaInput['tagAlongNames']> = []
+  ): Promise<{ success: boolean }> {
     await this.db.$transaction(async (tx) => {
       const txInvitationRepo = new InvitationRepository(tx)
       const txQuestionRepo = new QuestionRepository(tx)
+      const txGuestRepo = new GuestRepository(tx)
+
+      await Promise.all(
+        tagAlongNames.map(({ guestId, firstName, lastName }) =>
+          txGuestRepo.update(guestId, { firstName, lastName })
+        )
+      )
 
       await Promise.all(
         data.rsvpResponses.map(async (response: RsvpResponse) => {

@@ -14,6 +14,7 @@ export {
   MAX_TAGS_PER_GUEST,
   pickRandomTagColor,
   TAG_COLORS,
+  UNNAMED_TAG_ALONG_NAME,
 } from '~/lib/constants/guest'
 export { QUESTION_TYPE, QUESTION_TYPE_VALUES, type QuestionType } from '~/lib/constants/question'
 export { ROUTES } from '~/lib/constants/routes'
