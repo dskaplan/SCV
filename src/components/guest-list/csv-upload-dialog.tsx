@@ -6,12 +6,15 @@ import { toast } from 'sonner'
 import type { Event } from '~/app/utils/shared-types'
 import {
   buildHouseholdsFromCsvRows,
+  buildImportInvites,
+  defaultImportEventIds,
   downloadGuestCsvTemplate,
   type GuestCsvRowOutput,
   type ParsedCsvRow,
   parseCsvFile,
 } from '~/components/guest-list/guest-csv-import.schema'
 import { Button } from '~/components/ui/button'
+import { Checkbox } from '~/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -99,6 +102,9 @@ export function CsvUploadDialog({ open, onOpenChange, events }: CsvUploadDialogP
   const [parsedRows, setParsedRows] = useState<ParsedCsvRow[]>([])
   const [fileName, setFileName] = useState('')
   const [isParsing, setIsParsing] = useState(false)
+  const [invitedEventIds, setInvitedEventIds] = useState<string[]>(() =>
+    defaultImportEventIds(events)
+  )
 
   const validRows = parsedRows.filter((r): r is ValidRow => r.valid)
   const invalidCount = parsedRows.length - validRows.length
@@ -110,8 +116,9 @@ export function CsvUploadDialog({ open, onOpenChange, events }: CsvUploadDialogP
       setParsedRows([])
       setFileName('')
       setIsParsing(false)
+      setInvitedEventIds(defaultImportEventIds(events))
     }
-  }, [open])
+  }, [open, events])
 
   const tagsQuery = api.guestTag.getAll.useQuery(undefined, { enabled: open })
   const utils = api.useUtils()
@@ -159,7 +166,7 @@ export function CsvUploadDialog({ open, onOpenChange, events }: CsvUploadDialogP
 
   const handleImport = async () => {
     if (validRows.length === 0) return
-    const invites = Object.fromEntries(events.map((e) => [e.id, 'Not Invited']))
+    const invites = buildImportInvites(events, invitedEventIds)
     const rows = validRows.map(({ data }) => data)
 
     const tagIdsByName: Record<string, string> = Object.fromEntries(
@@ -238,6 +245,31 @@ export function CsvUploadDialog({ open, onOpenChange, events }: CsvUploadDialogP
             </DialogHeader>
 
             <PreviewTable rows={parsedRows} />
+
+            {events.length > 0 && (
+              <fieldset className='space-y-2'>
+                <legend className='font-medium text-sm'>Invite imported guests to</legend>
+                {events.map((event) => (
+                  <div key={event.id} className='flex items-center gap-2'>
+                    <Checkbox
+                      id={`import-invite-${event.id}`}
+                      checked={invitedEventIds.includes(event.id)}
+                      disabled={isImporting}
+                      onCheckedChange={(checked) =>
+                        setInvitedEventIds((prev) =>
+                          checked === true
+                            ? [...prev, event.id]
+                            : prev.filter((id) => id !== event.id)
+                        )
+                      }
+                    />
+                    <label htmlFor={`import-invite-${event.id}`} className='text-sm'>
+                      {event.name}
+                    </label>
+                  </div>
+                ))}
+              </fieldset>
+            )}
 
             <DialogFooter className='mt-2 flex-row items-center justify-between sm:justify-between'>
               <Button

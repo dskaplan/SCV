@@ -7,6 +7,8 @@
 
 import {
   buildHouseholdsFromCsvRows,
+  buildImportInvites,
+  defaultImportEventIds,
   guestCsvRowSchema,
   parseCsvFile,
 } from '~/components/guest-list/guest-csv-import.schema'
@@ -501,5 +503,48 @@ describe('Household, Tag and Plus1 columns', () => {
       }),
     ])
     expect(ben?.guestParty).toHaveLength(1)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Which events imported guests are invited to
+// ---------------------------------------------------------------------------
+
+describe('defaultImportEventIds', () => {
+  it('should pick the wedding event by name', () => {
+    const events = [
+      { id: 'rehearsal', name: 'Rehearsal Dinner' },
+      { id: 'wedding', name: 'The Wedding' },
+    ]
+
+    expect(defaultImportEventIds(events)).toEqual(['wedding'])
+  })
+
+  it('should treat the ceremony as the wedding event', () => {
+    expect(defaultImportEventIds([{ id: 'c', name: 'Ceremony' }])).toEqual(['c'])
+  })
+
+  it('should fall back to the first event when none is named for the wedding', () => {
+    const events = [
+      { id: 'party', name: 'Party' },
+      { id: 'brunch', name: 'Brunch' },
+    ]
+
+    expect(defaultImportEventIds(events)).toEqual(['party'])
+  })
+
+  it('should pick nothing when there are no events', () => {
+    expect(defaultImportEventIds([])).toEqual([])
+  })
+})
+
+describe('buildImportInvites', () => {
+  it('should invite guests to chosen events and mark the rest Not Invited', () => {
+    const events = [{ id: 'wedding' }, { id: 'brunch' }]
+
+    expect(buildImportInvites(events, ['wedding'])).toEqual({
+      wedding: 'Invited',
+      brunch: 'Not Invited',
+    })
   })
 })

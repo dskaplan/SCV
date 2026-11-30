@@ -8,6 +8,8 @@
 import Papa from 'papaparse'
 import { z } from 'zod'
 
+import { UNNAMED_TAG_ALONG_NAME } from '~/lib/constants/guest'
+import { RSVP_STATUS } from '~/lib/constants/rsvp'
 import { optionalPhoneSchemaNotNull } from '~/lib/phone/phone-validator'
 import type { CreateHouseholdSchemaInput } from '~/server/domains/household/household.validator'
 
@@ -140,8 +142,6 @@ type BuildHouseholdsOptions = {
   tagIdsByName: Record<string, string>
 }
 
-const PLUS_ONE_NAME = 'Plus One'
-
 /**
  * Rows with the same Household number become one household (first row is the
  * primary contact and supplies the address). Plus1 rows get an unnamed tag-along.
@@ -176,7 +176,7 @@ export function buildHouseholdsFromCsvRows(
       return [
         guest,
         {
-          firstName: PLUS_ONE_NAME,
+          firstName: UNNAMED_TAG_ALONG_NAME,
           lastName: '',
           ageGroup: 'ADULT' as const,
           isPrimaryContact: false,
@@ -198,4 +198,30 @@ export function buildHouseholdsFromCsvRows(
       guestParty,
     }
   })
+}
+
+// ---------------------------------------------------------------------------
+// Which events imported guests are invited to
+// ---------------------------------------------------------------------------
+
+const WEDDING_EVENT_NAME = /wedding|ceremony/i
+
+/** Defaults the import to the wedding event, or the first event if none is named for it */
+export function defaultImportEventIds(
+  events: ReadonlyArray<{ id: string; name: string }>
+): string[] {
+  const event = events.find((e) => WEDDING_EVENT_NAME.test(e.name)) ?? events[0]
+  return event ? [event.id] : []
+}
+
+export function buildImportInvites(
+  events: ReadonlyArray<{ id: string }>,
+  invitedEventIds: readonly string[]
+): Record<string, string> {
+  return Object.fromEntries(
+    events.map((e) => [
+      e.id,
+      invitedEventIds.includes(e.id) ? RSVP_STATUS.INVITED : RSVP_STATUS.NOT_INVITED,
+    ])
+  )
 }
