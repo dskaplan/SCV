@@ -1,32 +1,16 @@
 import Link from 'next/link'
-import type { CSSProperties } from 'react'
 import type { SaveTheDateSectionContent } from '~/server/domains/website-section/website-section.types'
 import {
   Eyebrow,
+  focusRing,
   Phoebe,
   palette,
+  paperCardStyle,
   sans,
   serif,
   venueLines,
 } from '~/templates/bluebird/components/primitives'
 import type { TemplateSurfaceProps } from '~/templates/types'
-
-const svg = (markup: string) => `url("data:image/svg+xml,${encodeURIComponent(markup)}")`
-
-/** Linen-finish stock: a fine woven crosshatch pressed into the card. */
-const linenFinish = svg(
-  `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='0.03 1.1' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.14 0 0 0 0 0.19 0 0 0 0 0.23 0 0 0 0.04 0'/></filter><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='1.1 0.03' numOctaves='2' seed='8' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.14 0 0 0 0 0.19 0 0 0 0 0.23 0 0 0 0.04 0'/></filter><rect width='100%' height='100%' filter='url(#w)'/><rect width='100%' height='100%' filter='url(#f)'/></svg>`
-)
-
-// A thick card resting on paper: a crisp contact edge plus a soft, wide shadow.
-const cardStyle: CSSProperties = {
-  backgroundImage: linenFinish,
-  boxShadow:
-    '0 0 0 1px rgba(35,48,59,0.04), 0 1px 1px rgba(35,48,59,0.08), 0 3px 6px -2px rgba(35,48,59,0.06), 0 24px 48px -16px rgba(35,48,59,0.16)',
-}
-
-const focusRing =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-card'
 
 type BluebirdSaveTheDateCardProps = {
   bride: string
@@ -71,7 +55,7 @@ export function BluebirdSaveTheDateCard({
           {household.labels.detailsUpdated}
         </p>
       ) : null}
-      <article className='w-full bg-card px-8 py-12 md:px-14 md:py-16' style={cardStyle}>
+      <article className='w-full bg-card px-8 py-12 md:px-14 md:py-16' style={paperCardStyle}>
         <div className='flex flex-col items-center gap-5 text-center md:gap-6'>
           <Phoebe className='h-auto w-28 md:w-36' />
           <Eyebrow>{copy?.eyebrow ?? 'Save the Date'}</Eyebrow>

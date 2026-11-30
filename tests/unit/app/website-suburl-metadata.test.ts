@@ -78,12 +78,13 @@ describe('website suburl metadata + page wiring', () => {
     const metadata = await (
       generateMetadata as (props: {
         params: Promise<{ websiteSubUrl: string }>
-      }) => Promise<{ title?: string }>
+      }) => Promise<{ title?: unknown }>
     )({
       params: Promise.resolve({ websiteSubUrl: 'john-and-jane' }),
     })
 
-    expect(metadata.title).toBe('Jane Smith & John Doe Wedding')
+    // Absolute, so the platform's "| OSWP" suffix never reaches a guest's tab.
+    expect(metadata.title).toEqual({ absolute: 'Jane Smith & John Doe Wedding' })
     expect(mockLoadVisitorWedding).toHaveBeenCalledWith('john-and-jane')
   })
 

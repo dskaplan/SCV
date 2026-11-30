@@ -59,6 +59,8 @@ const isPublicWebsitePath = (pathname: string): boolean => {
     // Each content route still enforces website password/invite access itself.
     if (segments.length === 3 && segments[2] && isVoyagePage(segments[2])) return true
     if (segments.length === 3 && segments[2] === 'rsvp') return true
+    // The per-website favicon, requested on every page.
+    if (segments.length === 3 && segments[2] === 'icon') return true
     if (segments.length === 3 && segments[2] === 'save-the-date') return true
     if (segments.length === 4 && segments[2] === 'save-the-date') return true
     return false

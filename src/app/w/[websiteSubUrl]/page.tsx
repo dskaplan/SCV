@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: RootRouteHandlerProps): Promi
 
   if (loadResult.status !== 'ready') {
     return {
-      title: 'Wedding Website',
+      title: { absolute: 'Wedding Website' },
       icons: [{ rel: 'icon', url: iconUrl, type: 'image/png', sizes: '32x32' }],
     }
   }
@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: RootRouteHandlerProps): Promi
   const ogImageUrl = `/api/og/wedding/${websiteSubUrl}`
 
   return {
-    title,
+    title: { absolute: title },
     description,
     icons: [{ rel: 'icon', url: iconUrl, type: 'image/png', sizes: '32x32' }],
     openGraph: {

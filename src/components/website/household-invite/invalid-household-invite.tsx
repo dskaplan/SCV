@@ -1,5 +1,10 @@
 import { getTranslations } from 'next-intl/server'
+import { getWebsiteBasePath } from '~/app/w/[websiteSubUrl]/_lib/website-base-path'
 import { Card, CardContent } from '~/components/ui/card'
+import { householdInviteService } from '~/server/application/household-invite'
+import { resolveTemplate, TemplateThemeProvider } from '~/templates'
+import { BluebirdNotice } from '~/templates/bluebird/components/notice'
+import { BLUEBIRD_TEMPLATE_ID } from '~/templates/catalog'
 
 type InvalidHouseholdInviteProps = {
   websiteSubUrl: string
@@ -9,6 +14,22 @@ export async function InvalidHouseholdInvite({
   websiteSubUrl,
 }: Readonly<InvalidHouseholdInviteProps>) {
   const t = await getTranslations('invite')
+  // Couple names, template and venue are public for a website slug; no invite needed.
+  const summary = await householdInviteService.getPublicWeddingSummary(websiteSubUrl)
+
+  if (summary?.templateId === BLUEBIRD_TEMPLATE_ID) {
+    return (
+      <TemplateThemeProvider template={resolveTemplate(BLUEBIRD_TEMPLATE_ID)}>
+        <BluebirdNotice
+          title={t('couldNotOpen')}
+          message={t('invalidLinkDescription')}
+          linkHref={(await getWebsiteBasePath(websiteSubUrl)) || '/'}
+          linkLabel={t('viewWebsite')}
+        />
+      </TemplateThemeProvider>
+    )
+  }
+
   return (
     <main className='relative min-h-screen overflow-hidden bg-background px-5 py-12 text-foreground sm:py-16'>
       <div aria-hidden className='pointer-events-none absolute inset-0 -z-10'>
@@ -28,9 +49,6 @@ export async function InvalidHouseholdInvite({
             </h1>
             <p className='mx-auto mt-8 max-w-xl font-sans text-muted-foreground leading-7'>
               {t('invalidLinkDescription')}
-            </p>
-            <p className='mt-6 font-mono text-muted-foreground text-xs uppercase tracking-[0.22em]'>
-              {websiteSubUrl}
             </p>
           </CardContent>
         </Card>

@@ -1,5 +1,11 @@
+import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
+
+// Guest-facing titles stand alone: no platform "| OSWP" suffix on nested pages.
+export const metadata: Metadata = {
+  title: { default: 'Wedding Website', template: '%s' },
+}
 
 export default async function WeddingWebsiteLayout({
   children,

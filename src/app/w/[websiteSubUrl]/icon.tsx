@@ -1,7 +1,8 @@
 import { ImageResponse } from 'next/og'
 
 import { loadWeddingBySubUrl } from '~/app/w/[websiteSubUrl]/_lib/load-wedding-by-suburl'
-import { TEMPLATE_CATALOG } from '~/templates/catalog'
+import { Phoebe } from '~/templates/bluebird/components/primitives'
+import { BLUEBIRD_TEMPLATE_ID, TEMPLATE_CATALOG } from '~/templates/catalog'
 
 export const size = { width: 32, height: 32 }
 export const contentType = 'image/png'
@@ -13,6 +14,29 @@ type IconRouteProps = {
 export default async function Icon({ params }: IconRouteProps) {
   const { websiteSubUrl } = await params
   const loadResult = await loadWeddingBySubUrl(websiteSubUrl)
+
+  // Bluebird uses the phoebe from its Save the Date, cropped to the bird.
+  if (
+    loadResult.status === 'ready' &&
+    loadResult.weddingData.website.templateId === BLUEBIRD_TEMPLATE_ID
+  ) {
+    return new ImageResponse(
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: '#F7F5F0',
+          borderRadius: 7,
+        }}
+      >
+        <Phoebe viewBox='40 22 140 140' size={30} decorative />
+      </div>,
+      { ...size }
+    )
+  }
 
   let initials = 'W'
   let background = '#d98a6a'

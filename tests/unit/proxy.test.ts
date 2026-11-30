@@ -426,6 +426,12 @@ describe('proxy', () => {
       expect(response.headers.get('x-rewrite')).toBe('https://www.ourwedding.com/w/hi/rsvp?step=2')
     })
 
+    it('should serve the website favicon on the domain', async () => {
+      const response = await proxy(createCustomDomainRequest('/icon'))
+
+      expect(response.headers.get('x-rewrite')).toBe('https://www.ourwedding.com/w/hi/icon')
+    })
+
     it('should serve save-the-date invite links on the domain', async () => {
       const response = await proxy(createCustomDomainRequest('/save-the-date/al-abc123'))
 

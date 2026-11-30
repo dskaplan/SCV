@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 export const serif = 'font-[family-name:var(--tpl-heading-font)]'
 export const sans = 'font-[family-name:var(--tpl-label-font)]'
@@ -29,6 +29,23 @@ export const palette = {
   rust: '#C0794B',
 } as const
 
+const svg = (markup: string) => `url("data:image/svg+xml,${encodeURIComponent(markup)}")`
+
+/** Linen-finish stock: a fine woven crosshatch pressed into the card. */
+const linenFinish = svg(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='0.03 1.1' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.14 0 0 0 0 0.19 0 0 0 0 0.23 0 0 0 0.04 0'/></filter><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='1.1 0.03' numOctaves='2' seed='8' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.14 0 0 0 0 0.19 0 0 0 0 0.23 0 0 0 0.04 0'/></filter><rect width='100%' height='100%' filter='url(#w)'/><rect width='100%' height='100%' filter='url(#f)'/></svg>`
+)
+
+// A thick card resting on paper: a crisp contact edge plus a soft, wide shadow.
+export const paperCardStyle: CSSProperties = {
+  backgroundImage: linenFinish,
+  boxShadow:
+    '0 0 0 1px rgba(35,48,59,0.04), 0 1px 1px rgba(35,48,59,0.08), 0 3px 6px -2px rgba(35,48,59,0.06), 0 24px 48px -16px rgba(35,48,59,0.16)',
+}
+
+export const focusRing =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-card'
+
 export function Eyebrow({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <p className={`${sans} text-muted-foreground text-xs uppercase tracking-[0.3em]`}>{children}</p>
@@ -36,11 +53,33 @@ export function Eyebrow({ children }: Readonly<{ children: ReactNode }>) {
 }
 
 /** The Eastern Phoebe on a branch — the site's header emblem. */
-export function Phoebe({ className }: Readonly<{ className?: string }>) {
+export function Phoebe({
+  className,
+  viewBox = '0 0 240 170',
+  size,
+  decorative = false,
+}: Readonly<{
+  className?: string
+  /** Crop, e.g. to just the bird for the favicon. */
+  viewBox?: string
+  /** Fixed pixel size, for image renderers that need explicit dimensions. */
+  size?: number
+  /** Leave out the accessible title where it would be drawn as text (image rendering). */
+  decorative?: boolean
+}>) {
   const { ink, sage, paper } = palette
   return (
-    <svg viewBox='0 0 240 170' className={className} role='img' aria-labelledby='phoebe-title'>
-      <title id='phoebe-title'>An Eastern Phoebe perched on a branch</title>
+    <svg
+      xmlns='http://www.w3.org/2000/svg'
+      viewBox={viewBox}
+      width={size}
+      height={size}
+      className={className}
+      role={decorative ? undefined : 'img'}
+      aria-hidden={decorative || undefined}
+      aria-labelledby={decorative ? undefined : 'phoebe-title'}
+    >
+      {decorative ? null : <title id='phoebe-title'>An Eastern Phoebe perched on a branch</title>}
       <defs>
         <linearGradient id='phoebe-cap' x1='0' y1='0' x2='0.3' y2='1'>
           <stop offset='0' stopColor='#4A5560' />
