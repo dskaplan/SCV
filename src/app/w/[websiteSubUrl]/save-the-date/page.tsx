@@ -13,6 +13,8 @@ import { buildSaveTheDateCalendarLinks } from '~/lib/website/calendar'
 import { householdInviteCookieName } from '~/lib/website/cookies'
 import { householdInviteService } from '~/server/application/household-invite'
 import { resolveTemplate, TemplateThemeProvider } from '~/templates'
+import { BluebirdSaveTheDateCard } from '~/templates/bluebird/components/save-the-date'
+import { BLUEBIRD_TEMPLATE_ID } from '~/templates/catalog'
 
 // Match the template surfaces: headings use the template heading font, labels
 // fall back to the body font when a template doesn't define a separate label font.
@@ -139,113 +141,144 @@ export default async function SaveTheDatePage({ params, searchParams }: SaveTheD
     events: inviteData.events,
   })
 
+  // Bluebird puts the bride first and its card already reads as paper, so it skips the blurred backdrop.
+  const isBluebird = template.id === BLUEBIRD_TEMPLATE_ID
+  const bride = inviteData.wedding.brideFirstName ?? ''
+  const groom = inviteData.wedding.groomFirstName ?? ''
+
   return (
     <TemplateThemeProvider template={template}>
       <main className='relative min-h-screen overflow-hidden bg-background px-5 py-12 text-foreground sm:py-16'>
         {/* Soft, warm backdrop so the save the date card reads as a framed keepsake. */}
-        <div aria-hidden className='pointer-events-none absolute inset-0 -z-10'>
-          <div className='absolute -top-32 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl' />
-          <div className='absolute right-0 bottom-0 h-72 w-72 translate-x-1/4 rounded-full bg-accent/15 blur-3xl' />
-        </div>
+        {isBluebird ? null : (
+          <div aria-hidden className='pointer-events-none absolute inset-0 -z-10'>
+            <div className='absolute -top-32 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl' />
+            <div className='absolute right-0 bottom-0 h-72 w-72 translate-x-1/4 rounded-full bg-accent/15 blur-3xl' />
+          </div>
+        )}
 
         <div className='mx-auto flex min-h-[calc(100vh-6rem)] w-full max-w-2xl items-center'>
           <EnvelopeReveal
-            coupleNames={coupleNames}
+            coupleNames={isBluebird ? [bride, groom].filter(Boolean).join(' & ') : coupleNames}
             coupleNameClassName={headingFont}
+            label={isBluebird ? (saveTheDateCopy?.eyebrow ?? t('saveTheDate')) : undefined}
             websiteSubUrl={websiteSubUrl}
           >
-            <Card className='w-full overflow-hidden border-border/70 shadow-foreground/5 shadow-xl'>
-              {/* Slim accent band at the top of the card. */}
-              <div className='h-1.5 w-full bg-gradient-to-r from-primary via-accent to-primary' />
+            {isBluebird ? (
+              <BluebirdSaveTheDateCard
+                bride={bride}
+                groom={groom}
+                dateLabel={formattedDate}
+                copy={saveTheDateCopy}
+                websiteHref={basePath || '/'}
+                websiteLabel={t('viewWebsite')}
+                household={{
+                  names: inviteData.guests
+                    .filter((guest) => guest.isTagAlong !== true)
+                    .map(formatGuestName),
+                  updateHref: `${basePath}/save-the-date/update`,
+                  updated: resolvedSearchParams?.updated === '1',
+                  labels: {
+                    updateDetails: t('updateDetails'),
+                    detailsUpdated: t('detailsUpdated'),
+                    note: t('formalInvitationNote'),
+                  },
+                }}
+              />
+            ) : (
+              <Card className='w-full overflow-hidden border-border/70 shadow-foreground/5 shadow-xl'>
+                {/* Slim accent band at the top of the card. */}
+                <div className='h-1.5 w-full bg-gradient-to-r from-primary via-accent to-primary' />
 
-              <CardContent className='px-6 py-10 sm:px-12 sm:py-14'>
-                {resolvedSearchParams?.updated === '1' && (
-                  <p
-                    className={`mb-8 rounded-md border border-success/30 bg-success/10 px-4 py-3 text-center text-success text-xs uppercase tracking-wider ${labelFont}`}
-                  >
-                    {t('detailsUpdated')}
-                  </p>
-                )}
-
-                <div className='text-center'>
-                  <p
-                    className={`text-muted-foreground text-xs uppercase tracking-[0.28em] ${labelFont}`}
-                  >
-                    {saveTheDateCopy?.eyebrow ?? t('saveTheDate')}
-                  </p>
-                  <h1 className={`mt-4 text-5xl italic leading-none sm:text-7xl ${headingFont}`}>
-                    {coupleNames}
-                  </h1>
-                  <span className='mx-auto mt-6 block h-px w-16 bg-border' />
-                </div>
-
-                <div className='mt-8 grid gap-6 border-border border-y py-8 text-center sm:grid-cols-2 sm:text-left'>
-                  <div>
+                <CardContent className='px-6 py-10 sm:px-12 sm:py-14'>
+                  {resolvedSearchParams?.updated === '1' && (
                     <p
-                      className={`text-muted-foreground text-xs uppercase tracking-[0.22em] ${labelFont}`}
+                      className={`mb-8 rounded-md border border-success/30 bg-success/10 px-4 py-3 text-center text-success text-xs uppercase tracking-wider ${labelFont}`}
                     >
-                      {t('date')}
+                      {t('detailsUpdated')}
                     </p>
-                    <p className='mt-2 text-2xl'>{formattedDate ?? t('toBeAnnounced')}</p>
+                  )}
+
+                  <div className='text-center'>
+                    <p
+                      className={`text-muted-foreground text-xs uppercase tracking-[0.28em] ${labelFont}`}
+                    >
+                      {saveTheDateCopy?.eyebrow ?? t('saveTheDate')}
+                    </p>
+                    <h1 className={`mt-4 text-5xl italic leading-none sm:text-7xl ${headingFont}`}>
+                      {coupleNames}
+                    </h1>
+                    <span className='mx-auto mt-6 block h-px w-16 bg-border' />
                   </div>
-                  <div>
-                    <p
-                      className={`text-muted-foreground text-xs uppercase tracking-[0.22em] ${labelFont}`}
-                    >
-                      {t('location')}
-                    </p>
-                    <p className='mt-2 text-2xl'>{location ?? t('toBeAnnounced')}</p>
-                  </div>
-                </div>
 
-                {calendarLinks ? (
-                  <div className='mt-8 text-center sm:text-left'>
-                    <p
-                      className={`mb-3 text-muted-foreground text-xs uppercase tracking-[0.22em] ${labelFont}`}
-                    >
-                      {t('addToCalendar')}
-                    </p>
-                    <div className='flex justify-center sm:justify-start'>
-                      <AddToCalendarButtons {...calendarLinks} />
+                  <div className='mt-8 grid gap-6 border-border border-y py-8 text-center sm:grid-cols-2 sm:text-left'>
+                    <div>
+                      <p
+                        className={`text-muted-foreground text-xs uppercase tracking-[0.22em] ${labelFont}`}
+                      >
+                        {t('date')}
+                      </p>
+                      <p className='mt-2 text-2xl'>{formattedDate ?? t('toBeAnnounced')}</p>
+                    </div>
+                    <div>
+                      <p
+                        className={`text-muted-foreground text-xs uppercase tracking-[0.22em] ${labelFont}`}
+                      >
+                        {t('location')}
+                      </p>
+                      <p className='mt-2 text-2xl'>{location ?? t('toBeAnnounced')}</p>
                     </div>
                   </div>
-                ) : null}
 
-                <div className='mt-8 text-center sm:text-left'>
-                  <p
-                    className={`text-muted-foreground text-xs uppercase tracking-[0.22em] ${labelFont}`}
-                  >
-                    {t('invitedHousehold')}
+                  <div className='mt-8 text-center sm:text-left'>
+                    <p
+                      className={`text-muted-foreground text-xs uppercase tracking-[0.22em] ${labelFont}`}
+                    >
+                      {t('invitedHousehold')}
+                    </p>
+                    <ul className='mt-3 space-y-2 text-xl'>
+                      {inviteData.guests
+                        .filter((guest) => guest.isTagAlong !== true)
+                        .map((guest) => (
+                          <li key={guest.id}>{formatGuestName(guest)}</li>
+                        ))}
+                    </ul>
+                  </div>
+
+                  {saveTheDateCopy?.message ? (
+                    <p className='mt-8 whitespace-pre-line text-muted-foreground leading-7'>
+                      {saveTheDateCopy.message}
+                    </p>
+                  ) : null}
+
+                  <p className='mt-8 text-muted-foreground leading-7'>
+                    {saveTheDateCopy?.footnote ?? t('formalInvitationNote')}
                   </p>
-                  <ul className='mt-3 space-y-2 text-xl'>
-                    {inviteData.guests
-                      .filter((guest) => guest.isTagAlong !== true)
-                      .map((guest) => (
-                        <li key={guest.id}>{formatGuestName(guest)}</li>
-                      ))}
-                  </ul>
-                </div>
 
-                {saveTheDateCopy?.message ? (
-                  <p className='mt-8 whitespace-pre-line text-muted-foreground leading-7'>
-                    {saveTheDateCopy.message}
-                  </p>
-                ) : null}
+                  {calendarLinks ? (
+                    <div className='mt-8 text-center sm:text-left'>
+                      <p
+                        className={`mb-3 text-muted-foreground text-xs uppercase tracking-[0.22em] ${labelFont}`}
+                      >
+                        {t('addToCalendar')}
+                      </p>
+                      <div className='flex justify-center sm:justify-start'>
+                        <AddToCalendarButtons {...calendarLinks} />
+                      </div>
+                    </div>
+                  ) : null}
 
-                <p className='mt-8 text-muted-foreground leading-7'>
-                  {saveTheDateCopy?.footnote ?? t('formalInvitationNote')}
-                </p>
-
-                <div className='mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-start'>
-                  <Button asChild size='lg'>
-                    <Link href={`${basePath}/save-the-date/update`}>{t('updateDetails')}</Link>
-                  </Button>
-                  <Button asChild size='lg' variant='outline'>
-                    <Link href={basePath || '/'}>{t('viewWebsite')}</Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+                  <div className='mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-start'>
+                    <Button asChild size='lg'>
+                      <Link href={`${basePath}/save-the-date/update`}>{t('updateDetails')}</Link>
+                    </Button>
+                    <Button asChild size='lg' variant='outline'>
+                      <Link href={basePath || '/'}>{t('viewWebsite')}</Link>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
           </EnvelopeReveal>
         </div>
       </main>
