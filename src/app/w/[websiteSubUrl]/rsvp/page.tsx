@@ -9,6 +9,8 @@ import MainRsvpForm from '~/components/website/forms/main'
 import PasswordPage from '~/components/website/password-page'
 import RsvpNotAcceptingMessage from '~/components/website/rsvp-not-accepting-message'
 import { resolveTemplate, TemplateThemeProvider } from '~/templates'
+import { BluebirdNotice } from '~/templates/bluebird/components/notice'
+import { BLUEBIRD_TEMPLATE_ID } from '~/templates/catalog'
 import { VoyageSiteShell } from '~/templates/voyage/components/site-shell'
 
 type RsvpPageProps = {
@@ -56,7 +58,16 @@ export default async function RsvpPage({ params }: RsvpPageProps) {
   if (!loadResult.weddingData.website.isRsvpEnabled) {
     return (
       <TemplateThemeProvider template={template}>
-        <RsvpNotAcceptingMessage basePath={basePath} />
+        {template.id === BLUEBIRD_TEMPLATE_ID ? (
+          <BluebirdNotice
+            title='RSVPs not yet open'
+            message='We’re not quite ready to accept RSVPs yet. Check back soon!'
+            linkHref={basePath || '/'}
+            linkLabel='Back to the website'
+          />
+        ) : (
+          <RsvpNotAcceptingMessage basePath={basePath} />
+        )}
       </TemplateThemeProvider>
     )
   }

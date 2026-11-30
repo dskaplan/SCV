@@ -16,6 +16,10 @@ type HouseholdDetailsFormProps = {
   inviteHref: string
 }
 
+// Fonts come from the wedding template the page is framed in.
+const headingFont = 'font-[family-name:var(--tpl-heading-font)]'
+const labelFont = 'font-[family-name:var(--tpl-label-font,var(--tpl-body-font))]'
+
 const valueOrEmpty = (value: string | null) => value ?? ''
 
 export function HouseholdDetailsForm({
@@ -28,13 +32,16 @@ export function HouseholdDetailsForm({
   return (
     <form action={action} className='mt-10 space-y-10'>
       {errorMessage ? (
-        <p className='border border-destructive/30 bg-destructive/10 px-4 py-3 text-destructive text-sm'>
+        <p
+          role='alert'
+          className='border border-destructive/30 bg-destructive/10 px-4 py-3 text-base text-destructive'
+        >
           {errorMessage}
         </p>
       ) : null}
 
       <section className='space-y-5'>
-        <h2 className='font-mono text-muted-foreground text-xs uppercase tracking-[0.22em]'>
+        <h2 className={`${labelFont} text-muted-foreground text-xs uppercase tracking-[0.22em]`}>
           {t('members')}
         </h2>
 
@@ -42,7 +49,7 @@ export function HouseholdDetailsForm({
           {inviteData.guests.map((guest) => (
             <fieldset key={guest.id} className='border border-border p-5'>
               <input type='hidden' name='guestId' value={guest.id} />
-              <legend className='px-2 font-serif text-lg'>
+              <legend className={`${headingFont} px-2 text-xl`}>
                 {[guest.firstName, guest.lastName].filter(Boolean).join(' ')}
               </legend>
 
@@ -80,7 +87,7 @@ export function HouseholdDetailsForm({
       </section>
 
       <section className='space-y-5'>
-        <h2 className='font-mono text-muted-foreground text-xs uppercase tracking-[0.22em]'>
+        <h2 className={`${labelFont} text-muted-foreground text-xs uppercase tracking-[0.22em]`}>
           {t('mailingAddress')}
         </h2>
 
@@ -136,7 +143,7 @@ export function HouseholdDetailsForm({
         </div>
       </section>
 
-      <p className='max-w-xl text-muted-foreground text-sm leading-6'>{t('privacyNote')}</p>
+      <p className='max-w-xl text-base text-muted-foreground leading-7'>{t('privacyNote')}</p>
 
       <div className='flex flex-wrap items-center gap-3'>
         <HouseholdSubmitButton />

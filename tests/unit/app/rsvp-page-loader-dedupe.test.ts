@@ -94,6 +94,28 @@ describe('rsvp page loader', () => {
     })
   })
 
+  it('shows the Bluebird notice card while RSVPs are closed on a Bluebird site', async () => {
+    mockFetchWeddingData.mockResolvedValue({
+      groomFirstName: 'John',
+      groomLastName: 'Doe',
+      brideFirstName: 'Jane',
+      brideLastName: 'Smith',
+      website: { isRsvpEnabled: false, templateId: 'bluebird' },
+    })
+
+    const page = await (
+      RsvpPage as (props: { params: Promise<{ websiteSubUrl: string }> }) => Promise<ReactNode>
+    )({ params: Promise.resolve({ websiteSubUrl: 'john-and-jane' }) })
+    render(page)
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('RSVPs not yet open')
+    expect(screen.getByRole('img', { name: /eastern phoebe/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /back to the website/i })).toHaveAttribute(
+      'href',
+      '/w/john-and-jane'
+    )
+  })
+
   it('renders the password page when RSVP access requires a website password', async () => {
     mockFetchWeddingData.mockRejectedValue({ code: 'FORBIDDEN' })
 

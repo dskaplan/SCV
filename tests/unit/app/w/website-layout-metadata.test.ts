@@ -19,7 +19,8 @@ describe('wedding website layout metadata', () => {
       params: Promise.resolve({ websiteSubUrl: 'john-and-jane' }),
     })
 
-    expect(metadata.title).toEqual({ default: 'Wedding Website', template: '%s' })
+    // Absolute, so a page without its own title never inherits the platform's "| OSWP".
+    expect(metadata.title).toEqual({ absolute: 'Wedding Website', template: '%s' })
   })
 
   it('points every page under the website at its per-website favicon', async () => {

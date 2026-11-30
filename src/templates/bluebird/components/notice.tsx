@@ -31,7 +31,7 @@ export function BluebirdNotice({
         <h1 className={`${serif} text-balance font-light text-3xl leading-tight md:text-4xl`}>
           {title}
         </h1>
-        <p className='max-w-sm text-muted-foreground text-sm leading-7 md:text-base'>{message}</p>
+        <p className='max-w-sm text-base text-muted-foreground leading-7'>{message}</p>
         <Link
           href={linkHref}
           className={`${sans} ${focusRing} mt-2 inline-flex min-h-11 items-center border border-foreground px-8 text-foreground text-xs uppercase tracking-[0.3em] transition-colors hover:bg-foreground hover:text-background`}

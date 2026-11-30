@@ -260,6 +260,12 @@ describe('proxy', () => {
     expect(mockGetSessionCookie).not.toHaveBeenCalled()
   })
 
+  it('lets guests open the invitation page without an application login', async () => {
+    // The page enforces the website password and shows "invitations to come" itself.
+    const response = await proxy(createRequest('/w/holly-and-diego/invitation'))
+    expect(response.headers.get('location')).toBeNull()
+  })
+
   it.each([
     '/w/holly-and-diego/stay/admin',
     '/w/holly-and-diego/manage',

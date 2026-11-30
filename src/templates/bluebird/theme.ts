@@ -43,6 +43,7 @@ const cssVars: CSSProperties = {
 
 export const bluebirdTheme: TemplateTheme = {
   fontClassName: `${voyageDisplay.variable} ${aureliaSans.variable} ${bluebirdScript.variable}`,
-  rootClassName: 'bg-background text-foreground font-[family-name:var(--tpl-body-font)]',
+  rootClassName:
+    'bg-background text-foreground font-[family-name:var(--tpl-body-font)] selection:bg-[oklch(var(--accent)/0.22)] selection:text-foreground',
   cssVars,
 }

@@ -9,13 +9,14 @@ export const VENUE = {
   town: 'Audubon, Pennsylvania',
 } as const
 
+// shortcut: one-off template, fixed like VENUE; the app only reads a date from an event named "Wedding Day".
+export const WEDDING_DATE = '11 September 2027'
+
 /** Venue on two lines so the long name never wraps mid-phrase. */
 export const venueLines = (
   <>
     <span className='block text-balance'>{VENUE.name}</span>
-    <span className={`${serif} mt-1 block text-sm normal-case italic tracking-normal`}>
-      {VENUE.town}
-    </span>
+    <span className={`${sans} mt-1 block text-base normal-case tracking-normal`}>{VENUE.town}</span>
   </>
 )
 
@@ -43,6 +44,24 @@ export const paperCardStyle: CSSProperties = {
     '0 0 0 1px rgba(35,48,59,0.04), 0 1px 1px rgba(35,48,59,0.08), 0 3px 6px -2px rgba(35,48,59,0.06), 0 24px 48px -16px rgba(35,48,59,0.16)',
 }
 
+/** Plates shipped for the Bluebird surfaces (public/templates/bluebird/plates). */
+export const PLATES = '/templates/bluebird/plates'
+
+/** The table the held pieces rest on: warm linen paper, tiled from the home comp. */
+export const linenGroundStyle: CSSProperties = {
+  backgroundColor: '#D3CABE',
+  backgroundImage: `url(${PLATES}/home-ground.png)`,
+  backgroundSize: '512px 512px',
+}
+
+/** A held piece: cotton card stock from the home comp, resting on the ground. */
+export const cardStockStyle: CSSProperties = {
+  backgroundColor: '#F2EEE6',
+  backgroundImage: `url(${PLATES}/home-card.png)`,
+  backgroundSize: '600px 600px',
+  boxShadow: paperCardStyle.boxShadow,
+}
+
 export const focusRing =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-card'
 
@@ -64,7 +83,7 @@ export function Phoebe({
   viewBox?: string
   /** Fixed pixel size, for image renderers that need explicit dimensions. */
   size?: number
-  /** Leave out the accessible title where it would be drawn as text (image rendering). */
+  /** Hide from assistive tech where something else names it (a labelled button, a favicon). */
   decorative?: boolean
 }>) {
   const { ink, sage, paper } = palette
@@ -75,11 +94,10 @@ export function Phoebe({
       width={size}
       height={size}
       className={className}
-      role={decorative ? undefined : 'img'}
+      role='img'
       aria-hidden={decorative || undefined}
-      aria-labelledby={decorative ? undefined : 'phoebe-title'}
+      aria-label={decorative ? undefined : 'An Eastern Phoebe perched on a branch'}
     >
-      {decorative ? null : <title id='phoebe-title'>An Eastern Phoebe perched on a branch</title>}
       <defs>
         <linearGradient id='phoebe-cap' x1='0' y1='0' x2='0.3' y2='1'>
           <stop offset='0' stopColor='#4A5560' />
@@ -92,7 +110,12 @@ export function Phoebe({
       <path d='M196 108 q4 -14 18 -16 q-4 14 -18 16z' fill='#DDE3D8' stroke={sage} />
       <path d='M170 112 q12 4 14 18 q-12 -4 -14 -18z' fill='#DDE3D8' stroke={sage} />
       {/* tail */}
-      <path d='M132 108 L150 156 L160 151 L143 104 Z' fill='#C9D0D6' stroke={ink} />
+      <path
+        className='phoebe-tail'
+        d='M132 108 L150 156 L160 151 L143 104 Z'
+        fill='#C9D0D6'
+        stroke={ink}
+      />
       {/* body */}
       <path
         d='M78 62 C70 86 84 114 112 121 C128 124 141 114 143 101 C141 80 128 60 112 48 C100 40 82 45 78 62 Z'

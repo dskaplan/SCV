@@ -303,6 +303,32 @@
     border-radius: 4px;
   }
 
+  /* Bluebird: printed, square controls (DESIGN.md). :root raises specificity over the defaults above. */
+  :root [data-wedding-template="bluebird"] .ui-button {
+    min-height: 44px;
+    border-radius: 0;
+    font-family: var(--tpl-label-font);
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+  }
+
+  :root [data-wedding-template="bluebird"] .ui-card,
+  :root [data-wedding-template="bluebird"] .ui-field {
+    border-radius: 0;
+  }
+
+  /* 16px fields: legible for older guests, and iOS won't zoom in on focus. */
+  :root [data-wedding-template="bluebird"] .ui-field {
+    min-height: 44px;
+    font-family: var(--tpl-body-font);
+    font-size: 1rem;
+  }
+
+  /* Outline buttons draw a navy-ink hairline, not a linen one. */
+  :root [data-wedding-template="bluebird"] .ui-button.border {
+    border-color: oklch(var(--foreground));
+  }
+
   .theme {
     --font-sans: Montserrat, sans-serif;
     --font-mono: Ubuntu Mono, monospace;
@@ -426,12 +452,204 @@ th {
     }
   }
 
+  /* Bluebird phoebe: Eastern Phoebes pump their tails, so ours does too. */
+  .phoebe-tail {
+    transform-box: view-box;
+    transform-origin: 138px 106px;
+  }
+
+  .phoebe-arrive .phoebe-tail {
+    animation: phoebe-pump 1100ms cubic-bezier(0.16, 1, 0.3, 1) 900ms both;
+  }
+
+  .phoebe-pump .phoebe-tail {
+    animation: phoebe-pump 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Two dips, the second smaller, the way the real bird bobs. */
+  @keyframes phoebe-pump {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    18% {
+      transform: rotate(-14deg);
+    }
+    45% {
+      transform: rotate(2deg);
+    }
+    62% {
+      transform: rotate(-7deg);
+    }
+    82% {
+      transform: rotate(0.5deg);
+    }
+  }
+
+  /*
+   * Bluebird home, "the held pieces": three cards laid on linen. From md up every
+   * measure is the approved comp's pixel value in container units (1024px wide);
+   * on phones the cards stack full width with gentler tilts.
+   */
+  .hp-suite {
+    --hp-track: 0.14em;
+    container-type: inline-size;
+    position: relative;
+    max-width: 1024px;
+    margin-inline: auto;
+    padding: 24px 16px 48px;
+  }
+
+  .hp-card {
+    position: relative;
+  }
+
+  .hp-welcome {
+    z-index: 3;
+    rotate: -0.75deg;
+    padding: 48px 24px 64px;
+  }
+
+  .hp-sprig {
+    position: absolute;
+    z-index: 2;
+    right: -30px;
+    top: 47%;
+    width: 84px;
+    rotate: 4deg;
+  }
+
+  .hp-notes {
+    z-index: 1;
+    width: 92%;
+    margin-top: -18px;
+    rotate: -1deg;
+    padding: 56px 24px 64px;
+  }
+
+  .hp-faq {
+    z-index: 2;
+    width: 94%;
+    margin-top: -28px;
+    margin-left: 6%;
+    rotate: 0.75deg;
+    padding: 40px 24px 36px;
+  }
+
+  @media (min-width: 768px) {
+    .hp-suite {
+      --hp-track: 0.24em;
+      padding: 3.418cqw 0 4.98cqw;
+    }
+
+    .hp-welcome {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      width: 70.8cqw;
+      margin-left: 5.371cqw;
+      rotate: -1.5deg;
+      padding: 8.2cqw 4cqw 11.2cqw;
+    }
+
+    .hp-sprig {
+      right: auto;
+      left: 67.383cqw;
+      top: 30cqw;
+      width: 30.273cqw;
+      rotate: 0deg;
+    }
+
+    .hp-notes {
+      width: 65.625cqw;
+      min-height: 37.6cqw;
+      margin-top: -9.766cqw;
+      margin-left: 3.711cqw;
+      rotate: -1deg;
+      padding: 15.5cqw 4cqw 16cqw;
+      text-align: left;
+      padding-left: 10.5cqw;
+    }
+
+    .hp-faq {
+      width: 62.988cqw;
+      margin-top: -11cqw;
+      margin-left: 33.203cqw;
+      rotate: 1.25deg;
+      padding: 7.324cqw 6.836cqw 4.395cqw 8.301cqw;
+    }
+  }
+
+  /* Bluebird invitation: each stretch of the trail is walked as it scrolls into view. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .bluebird-trail-walk {
+        animation: bluebird-trail-walk linear both;
+        animation-timeline: view();
+        animation-range: entry 10% entry 100%;
+      }
+    }
+  }
+
+  @keyframes bluebird-trail-walk {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* "fee-bee": drifts out from the bill, then fades. */
+  .phoebe-call {
+    animation: phoebe-call 1800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes phoebe-call {
+    0% {
+      opacity: 0;
+      transform: translate(10px, 4px);
+      filter: blur(2px);
+    }
+    20% {
+      opacity: 1;
+      transform: translate(0, 0);
+      filter: blur(0);
+    }
+    70% {
+      opacity: 1;
+      transform: translate(-6px, -4px);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-10px, -8px);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .envelope-flap,
     .envelope-letter,
     .envelope-overlay,
-    .envelope-reveal-card {
+    .envelope-reveal-card,
+    .phoebe-arrive .phoebe-tail,
+    .phoebe-pump .phoebe-tail {
       animation: none !important;
+    }
+
+    /* Keep the call legible without the drift. */
+    .phoebe-call {
+      animation-name: phoebe-call-fade;
+    }
+
+    @keyframes phoebe-call-fade {
+      0%,
+      100% {
+        opacity: 0;
+      }
+      20%,
+      70% {
+        opacity: 1;
+      }
     }
   }
 }

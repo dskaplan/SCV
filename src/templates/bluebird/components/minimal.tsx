@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Phoebe, sans, serif } from '~/templates/bluebird/components/primitives'
+import { focusRing, Phoebe, sans, serif } from '~/templates/bluebird/components/primitives'
 import type { TemplateMinimalProps } from '~/templates/types'
 
 export function BluebirdMinimal({
@@ -14,7 +14,7 @@ export function BluebirdMinimal({
       {isRsvpEnabled ? (
         <Link
           href={`${path}/rsvp`}
-          className={`${sans} inline-flex min-h-11 items-center bg-primary px-8 text-primary-foreground text-xs uppercase tracking-[0.3em]`}
+          className={`${sans} ${focusRing} inline-flex min-h-11 items-center bg-primary px-8 text-primary-foreground text-xs uppercase tracking-[0.3em] transition-opacity hover:opacity-85`}
         >
           RSVP
         </Link>

@@ -13,6 +13,7 @@ import { buildSaveTheDateCalendarLinks } from '~/lib/website/calendar'
 import { householdInviteCookieName } from '~/lib/website/cookies'
 import { householdInviteService } from '~/server/application/household-invite'
 import { resolveTemplate, TemplateThemeProvider } from '~/templates'
+import { linenGroundStyle } from '~/templates/bluebird/components/primitives'
 import { BluebirdSaveTheDateCard } from '~/templates/bluebird/components/save-the-date'
 import { BLUEBIRD_TEMPLATE_ID } from '~/templates/catalog'
 
@@ -148,7 +149,11 @@ export default async function SaveTheDatePage({ params, searchParams }: SaveTheD
 
   return (
     <TemplateThemeProvider template={template}>
-      <main className='relative min-h-screen overflow-hidden bg-background px-5 py-12 text-foreground sm:py-16'>
+      <main
+        className='relative min-h-screen overflow-hidden bg-background px-5 py-12 text-foreground sm:py-16'
+        // Bluebird's held pieces rest on the linen table, as on the home page.
+        style={isBluebird ? linenGroundStyle : undefined}
+      >
         {/* Soft, warm backdrop so the save the date card reads as a framed keepsake. */}
         {isBluebird ? null : (
           <div aria-hidden className='pointer-events-none absolute inset-0 -z-10'>
@@ -168,7 +173,6 @@ export default async function SaveTheDatePage({ params, searchParams }: SaveTheD
               <BluebirdSaveTheDateCard
                 bride={bride}
                 groom={groom}
-                dateLabel={formattedDate}
                 copy={saveTheDateCopy}
                 websiteHref={basePath || '/'}
                 websiteLabel={t('viewWebsite')}

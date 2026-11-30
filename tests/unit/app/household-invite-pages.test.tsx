@@ -74,6 +74,12 @@ jest.mock('~/components/website/household-invite/invalid-household-invite', () =
   ),
 }))
 
+// The details form is a client component with its own translations; the page test
+// only cares how the page frames it.
+jest.mock('~/components/website/household-invite/household-details-form', () => ({
+  HouseholdDetailsForm: () => <form aria-label='Household details' />,
+}))
+
 const inviteData = {
   weddingId: 'wedding-123',
   expiresAt: new Date('2027-06-18T12:00:00.000Z'),
@@ -216,7 +222,7 @@ describe('household invite pages', () => {
     mockGetInviteData.mockResolvedValue({ ...inviteData, templateId: 'bluebird' })
     const InvitePage = (await import('~/app/w/[websiteSubUrl]/save-the-date/page')).default
 
-    render(
+    const { container } = render(
       await InvitePage({
         params: Promise.resolve({ websiteSubUrl: 'harry-and-hermione' }),
         searchParams: Promise.resolve({ updated: '1' }),
@@ -227,6 +233,10 @@ describe('household invite pages', () => {
     expect(screen.queryByRole('link', { name: /google calendar/i })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hermione & Harry')
     expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
+    // The date reads the way the couple writes it, not the app's US format.
+    expect(screen.getByText('Saturday, 11 September 2027')).toBeInTheDocument()
+    // The same engraved phoebe as the home page, so the suite of cards matches.
+    expect(container.querySelector('img[src*="home-phoebe"]')).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Your details were updated.')
     // Explains why the guest is being asked for their details.
     expect(screen.getByText(/correct names and mailing address/i)).toBeInTheDocument()
@@ -373,5 +383,22 @@ describe('household invite pages', () => {
 
     expect(screen.getByText('We could not open this invitation.')).toBeInTheDocument()
     expect(screen.getByText(/ask the couple for a new one/i)).toBeInTheDocument()
+  })
+
+  it('frames the update-details page in the couple’s template, not the app theme', async () => {
+    mockCookieGet.mockReturnValue({ value: 'cookie-code' })
+    mockGetInviteData.mockResolvedValue({ ...inviteData, templateId: 'bluebird' })
+    const UpdatePage = (await import('~/app/w/[websiteSubUrl]/save-the-date/update/page')).default
+
+    const { container } = render(
+      await UpdatePage({
+        params: Promise.resolve({ websiteSubUrl: 'harry-and-hermione' }),
+        searchParams: Promise.resolve({}),
+      })
+    )
+
+    expect(container.querySelector('[data-wedding-template="bluebird"]')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Update your details')
+    expect(screen.getByRole('form', { name: 'Household details' })).toBeInTheDocument()
   })
 })

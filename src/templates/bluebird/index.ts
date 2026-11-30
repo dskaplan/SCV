@@ -3,11 +3,11 @@
  */
 
 import { BluebirdHome, BluebirdHomeMobile } from '~/templates/bluebird/components/home'
+import { BluebirdInvitation } from '~/templates/bluebird/components/invitation'
 import { BluebirdMinimal } from '~/templates/bluebird/components/minimal'
 import { BluebirdSaveTheDate } from '~/templates/bluebird/components/save-the-date'
 import { bluebirdTheme } from '~/templates/bluebird/theme'
 import { bluebirdMeta } from '~/templates/catalog'
-import { ClassicInvitation } from '~/templates/classic/components/invitation'
 import { ClassicSections } from '~/templates/classic/components/sections'
 import type { WeddingTemplate } from '~/templates/types'
 
@@ -19,8 +19,8 @@ export const bluebirdTemplate: WeddingTemplate = {
     HomeMobile: BluebirdHomeMobile,
     Minimal: BluebirdMinimal,
     SaveTheDate: BluebirdSaveTheDate,
-    // shortcut: borrowed Classic surfaces, recoloured by the theme; replace when Bluebird's own Invitation is built.
-    Invitation: ClassicInvitation,
+    Invitation: BluebirdInvitation,
+    // shortcut: borrowed Classic sections, recoloured by the theme; Bluebird's home renders its own FAQ instead.
     Sections: ClassicSections,
   },
 }

@@ -9,6 +9,10 @@ import { InvalidHouseholdInvite } from '~/components/website/household-invite/in
 import { householdInviteCookieName } from '~/lib/website/cookies'
 import { householdInviteService } from '~/server/application/household-invite'
 import type { UpdateHouseholdInviteInput } from '~/server/application/household-invite/household-invite.service'
+import { resolveTemplate, TemplateThemeProvider } from '~/templates'
+
+const headingFont = 'font-[family-name:var(--tpl-heading-font)]'
+const labelFont = 'font-[family-name:var(--tpl-label-font,var(--tpl-body-font))]'
 
 export const metadata: Metadata = {
   robots: {
@@ -109,24 +113,31 @@ export default async function HouseholdSaveTheDateUpdatePage({
   }
 
   return (
-    <main className='min-h-screen bg-background px-5 py-10 text-foreground'>
-      <section className='mx-auto w-full max-w-3xl'>
-        <p className='mb-3 font-mono text-muted-foreground text-xs uppercase tracking-[0.28em]'>
-          Save the date
-        </p>
-        <h1 className='font-display text-5xl italic leading-none'>Update your details</h1>
-        <p className='mt-5 max-w-xl font-sans text-muted-foreground leading-7'>
-          Please confirm the names and mailing address we should use for future physical
-          invitations.
-        </p>
+    // The couple's template theme, so the page matches their save the date instead of the app theme.
+    <TemplateThemeProvider template={resolveTemplate(inviteData.templateId)}>
+      <main className='min-h-screen bg-background px-4 py-10 text-foreground md:py-16'>
+        <section className='mx-auto w-full max-w-3xl'>
+          <p
+            className={`${labelFont} mb-3 text-muted-foreground text-xs uppercase tracking-[0.28em]`}
+          >
+            Save the date
+          </p>
+          <h1 className={`${headingFont} font-light text-4xl leading-tight md:text-5xl`}>
+            Update your details
+          </h1>
+          <p className='mt-5 max-w-xl text-base text-muted-foreground leading-7'>
+            Please confirm the names and mailing address we should use for future physical
+            invitations.
+          </p>
 
-        <HouseholdDetailsForm
-          inviteData={inviteData}
-          action={updateHouseholdDetails}
-          errorMessage={getErrorMessage(resolvedSearchParams?.error)}
-          inviteHref={`${basePath}/save-the-date`}
-        />
-      </section>
-    </main>
+          <HouseholdDetailsForm
+            inviteData={inviteData}
+            action={updateHouseholdDetails}
+            errorMessage={getErrorMessage(resolvedSearchParams?.error)}
+            inviteHref={`${basePath}/save-the-date`}
+          />
+        </section>
+      </main>
+    </TemplateThemeProvider>
   )
 }

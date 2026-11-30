@@ -1,13 +1,26 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Development Guidelines - OSWP (The Open Source Wedding Project)
+
+## This Repo: Personal Fork
+
+This is a **personal fork** of OSWP, not the upstream project. Deployment targets:
+
+- **Database:** Supabase Postgres (free tier)
+- **Hosting:** Vercel (free tier)
+
+Keep changes compatible with free-tier limits on both platforms.
 
 ## Quick Reference
 
-**Architecture (see DOMAIN_MIGRATION_PLAN.md for details):**
+**Architecture:**
 
 ```
-server/
+src/server/
 ├── domains/              ← Business entities (Event, Guest, Household, etc.)
-│   └── event/
+│   └── event/                    ← also index.ts (singleton wiring) + __mocks__/
 │       ├── event.repository.ts   ← Database access (Prisma queries)
 │       ├── event.service.ts      ← Business logic
 │       ├── event.validator.ts    ← Zod schemas
@@ -28,7 +41,7 @@ YOU MUST FOLLOW A TDD APPROACH
 - ✅ **Schema-first with Zod** - derive types, use `.default()` for forms
 - ✅ **react-hook-form + Zod** for all forms
 - ✅ No `any` types - use `unknown` if needed
-- ✅ No `eslint-disable` - fix the underlying issue
+- ✅ No `biome-ignore` / lint suppressions - fix the underlying issue
 - ✅ Immutable data only
 - ✅ Server Components default - `'use client'` only when needed
 - ✅ Mark props `Readonly<Props>`
@@ -47,16 +60,27 @@ YOU MUST FOLLOW A TDD APPROACH
 - ✅ **Standard breakpoints** - Mobile (< 768px), Tablet (`md:` ≥ 768px), Desktop (`lg:` ≥ 1024px)
 - ✅ **Consistent spacing** - Mobile: `gap-4 py-6 px-4`, Desktop: `gap-6 py-8`
 - ✅ **Typography scale** - Mobile: `text-sm/text-xl`, Desktop: `md:text-base/md:text-3xl`
+- ✅ **Guest website exception** - Guest-facing pages (`/w/*`, `src/templates/`) use at least 16px (`text-base`) for body text on mobile, for older guests on phones (see PRODUCT.md)
 
 **Common Commands:**
 
 ```bash
 npm run dev             # Development server
-npm run lint            # Check for errors
+npm run lint            # Biome lint (not ESLint)
 npm run lint:fix        # Fix auto-fixable issues
-npm run build           # Production build
-npm run test:unit       # run unit tests
+npm run check:fix       # Biome lint + format, with fixes
+npm run build           # prisma generate + production build
+npm run test:unit       # Jest unit tests (tests/unit only)
+npm run test:unit -- tests/unit/domains/event/event.service.test.ts   # single file
+npm run test:unit -- -t "should reject past dates"                    # single test by name
+npm run test:e2e        # Playwright (tests/e2e)
+make db-start           # Start Postgres via docker compose
+make migrate            # Run Prisma migrations
 ```
+
+- The pre-commit hook runs `lint-staged` (Biome) **and the full unit test suite**; commits fail if tests fail.
+- Commit messages must follow Conventional Commits (commitlint), e.g. `fix(checklist): ...`. Releases are cut by release-please.
+- Bigger changes may use OpenSpec (`openspec/`, `/opsx:*` skills) for proposal → spec → tasks.
 
 ---
 
@@ -64,7 +88,7 @@ npm run test:unit       # run unit tests
 
 ### Tech Stack
 
-- **Next.js 15** with App Router
+- **Next.js 16** with App Router
 - **React 19** with Server Components
 - **TypeScript** (strict mode)
 - **tRPC** for type-safe API
@@ -75,24 +99,18 @@ npm run test:unit       # run unit tests
 
 ### Domain-Driven Structure
 
-See `DOMAIN_MIGRATION_PLAN.md` for complete architecture details.
+- **Domains** live in `src/server/domains/<name>/` (event, guest, household, invitation, wedding, website, vendor, budget, task, seating, …). `ls` the folder for the current list.
+- **Application services** live in `src/server/application/<name>/` (dashboard, rsvp-submission, household-management, event-management, …).
+- **Wiring:** each domain's `index.ts` builds singletons (`new EventService(new EventRepository(db), db)`) and re-exports classes, types and schemas. Repositories receive the Prisma client via constructor; `db` comes from `~/server/infrastructure/database` (re-export of `src/server/db.ts`).
+- **Root router:** `src/server/api/root.ts` imports each router from its `*.router.ts` file, **not** the domain barrel, to avoid circular-import TDZ errors in the bundle. Keep it that way when adding routers.
+- **Path aliases:** `~/*` and `@/*` both map to `src/*`.
 
-**8 Core Domains:**
+### Request Flow & Authorization
 
-1. **Event** - Wedding events/ceremonies
-2. **Guest** - Individual guests
-3. **Household** - Guest groups/addresses
-4. **Invitation** - Event invitations & RSVPs
-5. **Gift** - Gift tracking
-6. **Question** - RSVP questions (Event + Website)
-7. **Website** - Wedding website config
-8. **User** - User accounts
-
-**3 Application Services:**
-
-1. **Dashboard** - Multi-domain aggregation
-2. **RSVP Submission** - Guest RSVP flow
-3. **Household Management** - Complex household operations
+- `protectedProcedure` (`src/server/api/trpc.ts`) guarantees `ctx.auth.userId` and adds `ctx.authz` (`{ userId, activeOrganization }`). `publicProcedure` is rate-limited.
+- Data is scoped to a **wedding** (multi-user, via Better Auth organizations), not a user. Routers resolve it with `requireActiveWeddingId(ctx.auth.activeWeddingId)` and pass `ctx.authz` + `weddingId` down.
+- Permission checks live in `src/server/authz/` (`requirePermission`, workspace scope helpers); roles in `~/lib/auth-permissions`.
+- Routers may delegate to an application service when the operation spans domains (e.g. `event.create` → `eventManagementService.createEvent`, which also creates invitations).
 
 ---
 
@@ -1281,8 +1299,8 @@ household.guests.push(guest) // Return new object
 // ❌ Manual change detection
 if (data.name !== original.name) {} // Use formState.isDirty
 
-// ❌ eslint-disable comments
-// eslint-disable-next-line // Fix the type issue instead
+// ❌ biome-ignore comments
+// biome-ignore lint: ... // Fix the type issue instead
 ```
 
 ---
@@ -1325,7 +1343,7 @@ After tests pass, ask:
 8. **Test behavior** - Not implementation
 
 **When in doubt:**
-- Check `DOMAIN_MIGRATION_PLAN.md` for architecture
+- Check "Domain-Driven Structure" and "Request Flow & Authorization" above
 - Business logic? → Service
 - Database query? → Repository
 - Multiple domains? → Application Service
