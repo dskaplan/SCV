@@ -50,7 +50,7 @@ const inviteTranslations: Record<string, string> = {
   invitedHousehold: 'Invited household',
   formalInvitationNote:
     'Formal invitation details will follow. For now, please make sure we have the correct names and mailing address for your household.',
-  updateDetails: 'Update our details',
+  updateDetails: 'Update your details',
   viewWebsite: 'View our website',
   couldNotOpen: 'We could not open this invitation.',
   invalidLinkDescription:
@@ -193,7 +193,7 @@ describe('household invite pages', () => {
     expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
     // No tag-along guests in this household, so the "joining the trip" callout is absent.
     expect(screen.queryByText(/joining the trip/i)).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /update our details/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /update your details/i })).toHaveAttribute(
       'href',
       '/w/harry-and-hermione/save-the-date/update'
     )
@@ -209,6 +209,54 @@ describe('household invite pages', () => {
     expect(googleLink).toHaveAttribute('href', expect.stringContaining('dates=20270530%2F20270601'))
     expect(screen.getByRole('link', { name: /outlook/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /apple calendar/i })).toBeInTheDocument()
+  })
+
+  it('shows the Bluebird card, with the household and the details button, for the Bluebird template', async () => {
+    mockCookieGet.mockReturnValue({ value: 'cookie-code' })
+    mockGetInviteData.mockResolvedValue({ ...inviteData, templateId: 'bluebird' })
+    const InvitePage = (await import('~/app/w/[websiteSubUrl]/save-the-date/page')).default
+
+    render(
+      await InvitePage({
+        params: Promise.resolve({ websiteSubUrl: 'harry-and-hermione' }),
+        searchParams: Promise.resolve({ updated: '1' }),
+      })
+    )
+
+    expect(screen.getByRole('img', { name: /eastern phoebe/i })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /google calendar/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hermione & Harry')
+    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Your details were updated.')
+    // Explains why the guest is being asked for their details.
+    expect(screen.getByText(/correct names and mailing address/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /update your details/i })).toHaveAttribute(
+      'href',
+      '/w/harry-and-hermione/save-the-date/update'
+    )
+    expect(screen.getByRole('link', { name: /view our website/i })).toHaveAttribute(
+      'href',
+      '/w/harry-and-hermione'
+    )
+  })
+
+  it('shows one name with no stray ampersand when a first name is missing (Bluebird)', async () => {
+    mockCookieGet.mockReturnValue({ value: 'cookie-code' })
+    mockGetInviteData.mockResolvedValue({
+      ...inviteData,
+      templateId: 'bluebird',
+      wedding: { ...inviteData.wedding, brideFirstName: null },
+    })
+    const InvitePage = (await import('~/app/w/[websiteSubUrl]/save-the-date/page')).default
+
+    render(
+      await InvitePage({
+        params: Promise.resolve({ websiteSubUrl: 'harry-and-hermione' }),
+        searchParams: Promise.resolve({}),
+      })
+    )
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent?.trim()).toBe('Harry')
   })
 
   it('themes the invite card with the chosen template and the couple’s Save the Date copy', async () => {

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 
 import { AureliaInvitation } from '~/templates/aurelia/components/invitation'
 import { AureliaSaveTheDate } from '~/templates/aurelia/components/save-the-date'
+import { BluebirdSaveTheDate } from '~/templates/bluebird/components/save-the-date'
 import { ClassicInvitation } from '~/templates/classic/components/invitation'
 import { ClassicSaveTheDate } from '~/templates/classic/components/save-the-date'
 import { VoyageInvitation } from '~/templates/voyage/components/invitation'
@@ -30,6 +31,7 @@ const saveTheDateComponents = [
   ['Classic', ClassicSaveTheDate],
   ['Aurelia', AureliaSaveTheDate],
   ['Voyage', VoyageSaveTheDate],
+  ['Bluebird', BluebirdSaveTheDate],
 ] as const
 
 describe.each(saveTheDateComponents)('%s Save the Date copy', (_name, Component) => {

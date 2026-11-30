@@ -12,6 +12,7 @@
  */
 
 import { aureliaTemplate } from '~/templates/aurelia'
+import { bluebirdTemplate } from '~/templates/bluebird'
 import { DEFAULT_TEMPLATE_ID } from '~/templates/catalog'
 import { classicTemplate } from '~/templates/classic'
 import type { WeddingTemplate } from '~/templates/types'
@@ -22,6 +23,7 @@ export const TEMPLATES: readonly WeddingTemplate[] = [
   classicTemplate,
   aureliaTemplate,
   voyageTemplate,
+  bluebirdTemplate,
 ]
 
 const TEMPLATES_BY_ID: ReadonlyMap<string, WeddingTemplate> = new Map(

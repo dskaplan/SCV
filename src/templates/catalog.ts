@@ -21,6 +21,7 @@ export type TemplateMeta = {
 export const CLASSIC_TEMPLATE_ID = 'classic'
 export const AURELIA_TEMPLATE_ID = 'aurelia'
 export const VOYAGE_TEMPLATE_ID = 'voyage'
+export const BLUEBIRD_TEMPLATE_ID = 'bluebird'
 
 export const classicMeta: TemplateMeta = {
   id: CLASSIC_TEMPLATE_ID,
@@ -44,8 +45,20 @@ export const voyageMeta: TemplateMeta = {
   swatches: ['#f7f3ea', '#b89455', '#11110f'],
 }
 
+export const bluebirdMeta: TemplateMeta = {
+  id: BLUEBIRD_TEMPLATE_ID,
+  name: 'Bluebird',
+  description: 'Field notes from Mill Grove — paper, navy ink, bluebird and sage.',
+  swatches: ['#F7F5F0', '#5B7FA6', '#23303B'],
+}
+
 /** All template metadata, in display order. */
-export const TEMPLATE_CATALOG: readonly TemplateMeta[] = [classicMeta, aureliaMeta, voyageMeta]
+export const TEMPLATE_CATALOG: readonly TemplateMeta[] = [
+  classicMeta,
+  aureliaMeta,
+  voyageMeta,
+  bluebirdMeta,
+]
 
 /** The template used when a website has no `templateId` (or an unknown one). */
 export const DEFAULT_TEMPLATE_ID = CLASSIC_TEMPLATE_ID

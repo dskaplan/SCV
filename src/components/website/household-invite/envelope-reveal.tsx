@@ -10,6 +10,8 @@ type EnvelopeRevealProps = {
   coupleNames: string
   /** Font classes for the couple names, matched to the template (heading font, or a script font when the template defines one). */
   coupleNameClassName: string
+  /** Small label under the names on the letter. */
+  label?: string
   /** The real invite card, rendered on the server and revealed after the intro. */
   children: ReactNode
 }
@@ -33,6 +35,7 @@ export function EnvelopeReveal({
   websiteSubUrl,
   coupleNames,
   coupleNameClassName,
+  label = "You're Invited",
   children,
 }: Readonly<EnvelopeRevealProps>) {
   const [phase, setPhase] = useState<Phase>('pending')
@@ -78,7 +81,11 @@ export function EnvelopeReveal({
         {children}
       </div>
       {phase === 'playing' ? (
-        <EnvelopeIntro coupleNames={coupleNames} coupleNameClassName={coupleNameClassName} />
+        <EnvelopeIntro
+          coupleNames={coupleNames}
+          coupleNameClassName={coupleNameClassName}
+          label={label}
+        />
       ) : null}
     </>
   )
@@ -92,7 +99,8 @@ export function EnvelopeReveal({
 function EnvelopeIntro({
   coupleNames,
   coupleNameClassName,
-}: Readonly<{ coupleNames: string; coupleNameClassName: string }>) {
+  label,
+}: Readonly<{ coupleNames: string; coupleNameClassName: string; label: string }>) {
   return (
     <div
       aria-hidden='true'
@@ -109,7 +117,7 @@ function EnvelopeIntro({
             {coupleNames}
           </span>
           <span className='font-[family-name:var(--tpl-label-font,var(--tpl-body-font))] text-[0.6rem] text-muted-foreground uppercase tracking-[0.28em]'>
-            {"You're Invited"}
+            {label}
           </span>
           <span className='block h-px w-10 bg-border' />
         </div>

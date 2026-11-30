@@ -117,3 +117,17 @@ export const voyageScript = localFont({
   display: 'swap',
   adjustFontFallback: 'Arial',
 })
+
+/** Bluebird template — hand-written margin notes, used once per page. */
+export const bluebirdScript = localFont({
+  src: [
+    {
+      path: '../fonts/la-belle-aurore/la-belle-aurore-400-normal.woff2',
+      weight: '400',
+      style: 'normal',
+    },
+  ],
+  variable: '--tpl-bluebird-script',
+  display: 'swap',
+  adjustFontFallback: 'Arial',
+})

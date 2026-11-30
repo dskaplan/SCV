@@ -31,6 +31,19 @@ describe('EnvelopeReveal', () => {
     window.sessionStorage.clear()
   })
 
+  it('shows a custom letter label when given one', () => {
+    setMatchMedia(false)
+
+    render(
+      <EnvelopeReveal coupleNames='Laura & Diego' label='Save the Date' websiteSubUrl='laura-diego'>
+        <div>Invite card body</div>
+      </EnvelopeReveal>
+    )
+
+    expect(screen.getByText('Save the Date')).toBeInTheDocument()
+    expect(screen.queryByText("You're Invited")).not.toBeInTheDocument()
+  })
+
   it('plays the envelope intro on the first visit of a session', () => {
     setMatchMedia(false)
 
