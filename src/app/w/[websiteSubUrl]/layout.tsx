@@ -1,10 +1,20 @@
 import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
+import { getWebsiteBasePath } from '~/app/w/[websiteSubUrl]/_lib/website-base-path'
 
-// Guest-facing titles stand alone: no platform "| OSWP" suffix on nested pages.
-export const metadata: Metadata = {
-  title: { default: 'Wedding Website', template: '%s' },
+export async function generateMetadata({
+  params,
+}: Readonly<{ params: Promise<{ websiteSubUrl: string }> }>): Promise<Metadata> {
+  const { websiteSubUrl } = await params
+  const basePath = await getWebsiteBasePath(websiteSubUrl)
+  return {
+    // Guest-facing titles stand alone: no platform "| OSWP" suffix on nested pages.
+    title: { default: 'Wedding Website', template: '%s' },
+    // The root layout sets `icons`, which hides the nested icon.tsx; re-declare it here
+    // so every guest page (save the date, invitation, RSVP, …) shows the website's favicon.
+    icons: [{ rel: 'icon', url: `${basePath}/icon`, type: 'image/png', sizes: '32x32' }],
+  }
 }
 
 export default async function WeddingWebsiteLayout({

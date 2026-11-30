@@ -14,7 +14,6 @@ type Props = { params: Promise<{ websiteSubUrl: string; page: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { websiteSubUrl, page } = await params
-  const basePath = await getWebsiteBasePath(websiteSubUrl)
   if (!isVoyagePage(page)) return { title: 'Wedding Website' }
   const { loadResult } = await loadVisitorWedding(websiteSubUrl)
   // Never put wedding data into metadata before the guest has cleared the gate.
@@ -28,7 +27,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${voyagePages[page].title} — ${coupleIdentity(loadResult.weddingData).coupleNames}`,
     description: voyagePages[page].description,
-    icons: [{ rel: 'icon', url: `${basePath}/icon`, type: 'image/png', sizes: '32x32' }],
   }
 }
 

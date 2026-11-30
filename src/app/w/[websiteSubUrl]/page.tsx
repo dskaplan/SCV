@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation'
 import { resolveInvitedHousehold } from '~/app/w/[websiteSubUrl]/_lib/invited-household'
 import { loadVisitorWedding } from '~/app/w/[websiteSubUrl]/_lib/load-visitor-wedding'
 import { grantWebsiteAccess } from '~/app/w/[websiteSubUrl]/_lib/website-access'
-import { getWebsiteBasePath } from '~/app/w/[websiteSubUrl]/_lib/website-base-path'
 import PasswordPage from '~/components/website/password-page'
 import WeddingWebsite from '~/components/website/wedding'
 
@@ -15,20 +14,11 @@ type RootRouteHandlerProps = {
 
 export async function generateMetadata({ params }: RootRouteHandlerProps): Promise<Metadata> {
   const { websiteSubUrl } = await params
-  const basePath = await getWebsiteBasePath(websiteSubUrl)
   const { loadResult } = await loadVisitorWedding(websiteSubUrl)
-
-  // Nested `icon.tsx` route conventions are silently dropped whenever an
-  // ancestor layout (the root layout, here) sets `metadata.icons` explicitly —
-  // Next.js then stops auto-merging file-based icons for the whole subtree.
-  // Re-declaring `icons` at this segment reclaims it and points back at our
-  // per-website favicon route.
-  const iconUrl = `${basePath}/icon`
 
   if (loadResult.status !== 'ready') {
     return {
       title: { absolute: 'Wedding Website' },
-      icons: [{ rel: 'icon', url: iconUrl, type: 'image/png', sizes: '32x32' }],
     }
   }
 
@@ -50,7 +40,6 @@ export async function generateMetadata({ params }: RootRouteHandlerProps): Promi
   return {
     title: { absolute: title },
     description,
-    icons: [{ rel: 'icon', url: iconUrl, type: 'image/png', sizes: '32x32' }],
     openGraph: {
       title,
       description,

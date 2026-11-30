@@ -19,15 +19,7 @@ type RsvpPageProps = {
 
 export async function generateMetadata({ params }: RsvpPageProps): Promise<Metadata> {
   const { websiteSubUrl } = await params
-  const basePath = await getWebsiteBasePath(websiteSubUrl)
   const { loadResult } = await loadVisitorWedding(websiteSubUrl)
-
-  // Nested `icon.tsx` route conventions are silently dropped whenever an
-  // ancestor layout (the root layout, here) sets `metadata.icons` explicitly —
-  // Next.js then stops auto-merging file-based icons for the whole subtree.
-  // Re-declaring `icons` at this segment reclaims it and points back at our
-  // per-website favicon route, matching the wedding page.
-  const iconUrl = `${basePath}/icon`
 
   let title = 'RSVP'
   if (loadResult.status === 'ready') {
@@ -41,7 +33,6 @@ export async function generateMetadata({ params }: RsvpPageProps): Promise<Metad
 
   return {
     title,
-    icons: [{ rel: 'icon', url: iconUrl, type: 'image/png', sizes: '32x32' }],
   }
 }
 
