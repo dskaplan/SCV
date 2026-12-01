@@ -11,6 +11,7 @@ import { EnvelopeReveal } from '~/components/website/household-invite/envelope-r
 import { InvalidHouseholdInvite } from '~/components/website/household-invite/invalid-household-invite'
 import { buildSaveTheDateCalendarLinks } from '~/lib/website/calendar'
 import { householdInviteCookieName } from '~/lib/website/cookies'
+import { householdNameLines } from '~/lib/website/household-names'
 import { householdInviteService } from '~/server/application/household-invite'
 import { resolveTemplate, TemplateThemeProvider } from '~/templates'
 import { linenGroundStyle } from '~/templates/bluebird/components/primitives'
@@ -31,9 +32,6 @@ type SaveTheDatePageProps = {
     updated?: string
   }>
 }
-
-const formatGuestName = (guest: { firstName: string; lastName: string }) =>
-  [guest.firstName, guest.lastName].filter(Boolean).join(' ')
 
 /** Display the event span as a single day or an inclusive date range. */
 const formatEventDateRange = (first: Date, last: Date, locale: string) => {
@@ -177,9 +175,7 @@ export default async function SaveTheDatePage({ params, searchParams }: SaveTheD
                 websiteHref={basePath || '/'}
                 websiteLabel={t('viewWebsite')}
                 household={{
-                  names: inviteData.guests
-                    .filter((guest) => guest.isTagAlong !== true)
-                    .map(formatGuestName),
+                  names: householdNameLines(inviteData.guests),
                   updateHref: `${basePath}/save-the-date/update`,
                   updated: resolvedSearchParams?.updated === '1',
                   labels: {
@@ -241,11 +237,9 @@ export default async function SaveTheDatePage({ params, searchParams }: SaveTheD
                       {t('invitedHousehold')}
                     </p>
                     <ul className='mt-3 space-y-2 text-xl'>
-                      {inviteData.guests
-                        .filter((guest) => guest.isTagAlong !== true)
-                        .map((guest) => (
-                          <li key={guest.id}>{formatGuestName(guest)}</li>
-                        ))}
+                      {householdNameLines(inviteData.guests).map((name) => (
+                        <li key={name}>{name}</li>
+                      ))}
                     </ul>
                   </div>
 

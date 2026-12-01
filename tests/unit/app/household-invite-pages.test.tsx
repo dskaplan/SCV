@@ -250,6 +250,29 @@ describe('household invite pages', () => {
     )
   })
 
+  it('names a plus-one as “& Guest” on the Bluebird card', async () => {
+    mockCookieGet.mockReturnValue({ value: 'cookie-code' })
+    mockGetInviteData.mockResolvedValue({
+      ...inviteData,
+      templateId: 'bluebird',
+      guests: [
+        ...inviteData.guests.filter((guest) => !guest.isTagAlong),
+        { id: 99, firstName: 'Plus One', lastName: '', email: null, isTagAlong: true },
+      ],
+    })
+    const InvitePage = (await import('~/app/w/[websiteSubUrl]/save-the-date/page')).default
+
+    render(
+      await InvitePage({
+        params: Promise.resolve({ websiteSubUrl: 'harry-and-hermione' }),
+        searchParams: Promise.resolve({}),
+      })
+    )
+
+    expect(screen.getByText(/& Guest$/)).toBeInTheDocument()
+    expect(screen.queryByText('Plus One')).not.toBeInTheDocument()
+  })
+
   it('shows one name with no stray ampersand when a first name is missing (Bluebird)', async () => {
     mockCookieGet.mockReturnValue({ value: 'cookie-code' })
     mockGetInviteData.mockResolvedValue({
