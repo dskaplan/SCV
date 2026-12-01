@@ -172,8 +172,7 @@ export default async function SaveTheDatePage({ params, searchParams }: SaveTheD
                 bride={bride}
                 groom={groom}
                 copy={saveTheDateCopy}
-                websiteHref={basePath || '/'}
-                websiteLabel={t('viewWebsite')}
+                mapLabel={t('viewInGoogleMaps')}
                 household={{
                   names: householdNameLines(inviteData.guests),
                   updateHref: `${basePath}/save-the-date/update`,

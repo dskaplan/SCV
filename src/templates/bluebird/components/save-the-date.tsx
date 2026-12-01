@@ -17,12 +17,13 @@ import {
 } from '~/templates/bluebird/components/primitives'
 import type { TemplateSurfaceProps } from '~/templates/types'
 
+const VENUE_MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${VENUE.name}, ${VENUE.town}`)}`
+
 type BluebirdSaveTheDateCardProps = {
   bride: string
   groom: string
   copy?: SaveTheDateSectionContent
-  websiteHref: string
-  websiteLabel?: string
+  mapLabel?: string
   /** Present on a guest's own save the date (reached from their household link). */
   household?: {
     names: string[]
@@ -41,8 +42,7 @@ export function BluebirdSaveTheDateCard({
   bride,
   groom,
   copy,
-  websiteHref,
-  websiteLabel = 'Visit our website',
+  mapLabel = 'View in Google Maps',
   household,
 }: Readonly<BluebirdSaveTheDateCardProps>) {
   const footnote = copy?.footnote ?? household?.labels.note ?? 'Formal invitation to follow.'
@@ -124,27 +124,32 @@ export function BluebirdSaveTheDateCard({
           <p className={`${serif} max-w-sm text-lg text-muted-foreground italic leading-relaxed`}>
             {footnote}
           </p>
-          {household ? (
-            <Link
-              href={household.updateHref}
-              className={`${sans} ${focusRing} inline-flex min-h-11 items-center border border-foreground px-8 text-[0.8125rem] text-foreground uppercase tracking-[0.24em] transition-colors hover:bg-foreground hover:text-background`}
+          {/* The two actions travel together: the reply first, the map as its quiet companion. */}
+          <div className='flex flex-col items-center gap-2'>
+            {household ? (
+              <Link
+                href={household.updateHref}
+                className={`${sans} ${focusRing} inline-flex min-h-11 items-center border border-foreground px-8 text-[0.8125rem] text-foreground uppercase tracking-[0.24em] transition-colors hover:bg-foreground hover:text-background`}
+              >
+                {household.labels.updateDetails}
+              </Link>
+            ) : null}
+            <a
+              href={VENUE_MAP_URL}
+              target='_blank'
+              rel='noreferrer'
+              className={`${sans} ${focusRing} inline-flex min-h-11 items-center px-3 text-muted-foreground text-xs uppercase tracking-[0.22em] underline underline-offset-4 transition-colors hover:text-foreground`}
             >
-              {household.labels.updateDetails}
-            </Link>
-          ) : null}
-          <Link
-            href={websiteHref}
-            className={`${sans} ${focusRing} inline-flex min-h-11 items-center px-3 text-muted-foreground text-xs uppercase tracking-[0.22em] underline-offset-4 hover:text-foreground hover:underline`}
-          >
-            {websiteLabel}
-          </Link>
+              {mapLabel}
+            </a>
+          </div>
         </div>
       </article>
     </div>
   )
 }
 
-export function BluebirdSaveTheDate({ weddingData, path }: Readonly<TemplateSurfaceProps>) {
+export function BluebirdSaveTheDate({ weddingData }: Readonly<TemplateSurfaceProps>) {
   return (
     <main
       className='relative flex min-h-screen w-full items-center justify-center overflow-x-clip px-4 py-10 md:py-20'
@@ -154,7 +159,6 @@ export function BluebirdSaveTheDate({ weddingData, path }: Readonly<TemplateSurf
         bride={weddingData.brideFirstName ?? ''}
         groom={weddingData.groomFirstName ?? ''}
         copy={weddingData.saveTheDate}
-        websiteHref={path || '/'}
       />
     </main>
   )
