@@ -443,6 +443,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Manage members' }))
@@ -472,6 +473,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Edit Contact & Address' }))
@@ -510,6 +512,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     expect(screen.getByPlaceholderText('Find guests')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'RSVP Status' })).toBeInTheDocument()
@@ -538,6 +541,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Person Audit' }))
 
@@ -556,6 +560,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument()
 
@@ -589,6 +594,7 @@ describe('GuestsView', () => {
         onImportClick={onImportClick}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     const importButton = screen.getByRole('button', { name: 'Import Guests' })
     const addButton = screen.getByRole('button', { name: 'Add Guest' })
@@ -614,6 +620,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     expect(screen.getByRole('status')).toHaveTextContent('No households yet')
   })
@@ -629,6 +636,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
 
@@ -652,6 +660,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Manage members' }))
@@ -670,6 +679,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Manage members' }))
@@ -688,6 +698,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Edit Contact & Address' }))
@@ -728,6 +739,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Manage members' }))
@@ -757,6 +769,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Manage members' }))
@@ -803,6 +816,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Manage members' }))
@@ -840,6 +854,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Manage members' }))
@@ -866,6 +881,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Manage members' }))
@@ -886,6 +902,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Edit Contact & Address' }))
@@ -921,6 +938,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Edit Notes' }))
@@ -949,6 +967,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Edit Contact & Address' }))
@@ -983,11 +1002,12 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Edit Contact & Address' }))
 
-    expect(document.querySelector('input[name="phone"]')).toHaveValue('')
+    expect(document.querySelector('input[name="phone"]')).not.toBeInTheDocument()
 
     fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), {
       target: { value: 'legacy-fixed@example.com' },
@@ -1021,6 +1041,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Edit Notes' }))
@@ -1046,6 +1067,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
 
@@ -1064,6 +1086,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Edit Contact & Address' }))
@@ -1091,6 +1114,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Edit Contact & Address' }))
@@ -1138,6 +1162,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
 
@@ -1155,12 +1180,14 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
 
     expect(screen.getByText('Contact & Address')).toBeInTheDocument()
     expect(screen.getByText('alex@example.com')).toBeInTheDocument()
-    expect(screen.getByText('+12025550111')).toBeInTheDocument()
+    expect(screen.queryByText('+12025550111')).not.toBeInTheDocument()
+    expect(screen.queryByText('Phone')).not.toBeInTheDocument()
     expect(screen.getByText('123 Main St, Austin, TX, 73301, US')).toBeInTheDocument()
   })
 
@@ -1177,6 +1204,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit event details' }))
 
@@ -1186,6 +1214,70 @@ describe('GuestsView', () => {
         eventName: 'Wedding Day',
       })
     )
+  })
+
+  it('should open in table view sorted A-Z by name', () => {
+    render(
+      <GuestsView
+        events={events}
+        households={[...householdsWithSecondFamily].reverse()}
+        selectedEventId='all'
+        setPrefillHousehold={jest.fn()}
+        setPrefillEvent={jest.fn()}
+        onImportClick={jest.fn()}
+      />
+    )
+
+    expect(screen.getByRole('table')).toBeInTheDocument()
+    const rows = screen.getAllByRole('row').slice(1)
+    expect(rows[0]).toHaveTextContent('Alex Rivera')
+    expect(rows.at(-1)).toHaveTextContent('Brooke Chen')
+  })
+
+  it('should show when each household link was copied in the table', () => {
+    render(
+      <GuestsView
+        events={events}
+        households={
+          [
+            {
+              ...householdsWithSecondFamily[0],
+              saveTheDateSentAt: new Date('2026-12-01T15:00:00.000Z'),
+            },
+            { ...householdsWithSecondFamily[1], saveTheDateSentAt: null },
+          ] as HouseholdWithGuests[]
+        }
+        selectedEventId='all'
+        setPrefillHousehold={jest.fn()}
+        setPrefillEvent={jest.fn()}
+        onImportClick={jest.fn()}
+      />
+    )
+
+    expect(screen.queryByRole('columnheader', { name: 'Contact Complete' })).not.toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Link Copied' })).toBeInTheDocument()
+    const rows = screen.getAllByRole('row').slice(1)
+    expect(rows.find((row) => row.textContent?.includes('Alex Rivera'))).toHaveTextContent('Dec 1')
+    expect(rows.find((row) => row.textContent?.includes('Brooke Chen'))).toHaveTextContent(
+      'Not yet'
+    )
+  })
+
+  it('should open a household from its guest name in the table', () => {
+    render(
+      <GuestsView
+        events={events}
+        households={households}
+        selectedEventId='all'
+        setPrefillHousehold={jest.fn()}
+        setPrefillEvent={jest.fn()}
+        onImportClick={jest.fn()}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Alex Rivera' }))
+
+    expect(screen.getByText('Contact & Address')).toBeInTheDocument()
   })
 
   it('should filter households by first name', () => {
@@ -1199,6 +1291,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.change(screen.getByPlaceholderText('Find guests'), { target: { value: 'Brooke' } })
 
@@ -1208,6 +1301,52 @@ describe('GuestsView', () => {
     expect(
       screen.getByRole('button', { name: /select brooke chen household/i })
     ).toBeInTheDocument()
+  })
+
+  it('should filter households by whether their save the date was sent', () => {
+    const [sent, notSent] = [
+      { ...householdsWithSecondFamily[0], saveTheDateSentAt: new Date('2026-12-01T15:00:00.000Z') },
+      { ...householdsWithSecondFamily[1], saveTheDateSentAt: null },
+    ] as HouseholdWithGuests[]
+    render(
+      <GuestsView
+        events={events}
+        households={[sent, notSent] as HouseholdWithGuests[]}
+        selectedEventId='all'
+        setPrefillHousehold={jest.fn()}
+        setPrefillEvent={jest.fn()}
+        onImportClick={jest.fn()}
+      />
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save the Date' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Not sent' }))
+
+    expect(
+      screen.queryByRole('button', { name: /select alex rivera household/i })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /select brooke chen household/i })
+    ).toBeInTheDocument()
+  })
+
+  it('should show when the save the date link was first copied in the drawer', () => {
+    render(
+      <GuestsView
+        events={events}
+        households={[{ ...households[0], saveTheDateSentAt: new Date('2026-12-01T15:00:00.000Z') }]}
+        selectedEventId='all'
+        setPrefillHousehold={jest.fn()}
+        setPrefillEvent={jest.fn()}
+        onImportClick={jest.fn()}
+      />
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
+
+    fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
+
+    expect(screen.getByText('Link first copied Dec 1, 2026')).toBeInTheDocument()
   })
 
   it('should filter households by last name', () => {
@@ -1221,6 +1360,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.change(screen.getByPlaceholderText('Find guests'), { target: { value: 'Chen' } })
 
@@ -1243,6 +1383,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.change(screen.getByPlaceholderText('Find guests'), {
       target: { value: 'Alex Rivera' },
@@ -1267,6 +1408,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.change(screen.getByPlaceholderText('Find guests'), { target: { value: 'alex' } })
 
@@ -1278,7 +1420,7 @@ describe('GuestsView', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('should sort households by name and reset to default order', () => {
+  it('should open sorted by name and toggle the name sort', () => {
     render(
       <GuestsView
         events={events}
@@ -1289,15 +1431,14 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     const householdButtons = () =>
       screen
         .getAllByRole('button', { name: /select .* household/i })
         .map((node) => node.textContent)
 
-    expect(householdButtons()[0]).toContain('Alex Rivera')
-
-    fireEvent.click(screen.getByRole('button', { name: 'Sort by Name' }))
+    // Opens sorted A-Z by name.
     expect(householdButtons()[0]).toContain('Alex Rivera')
 
     fireEvent.click(screen.getByRole('button', { name: 'Sort by Name' }))
@@ -1318,6 +1459,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
 
@@ -1336,6 +1478,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
 
@@ -1374,6 +1517,7 @@ describe('GuestsView', () => {
         onImportClick={jest.fn()}
       />
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }))
 
     fireEvent.click(screen.getByRole('button', { name: /select alex rivera household/i }))
 

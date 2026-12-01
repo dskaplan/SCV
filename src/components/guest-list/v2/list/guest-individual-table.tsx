@@ -36,7 +36,7 @@ export const GuestIndividualTable = memo(function GuestIndividualTable({
             <th className={thClass}>Email</th>
             <th className={thClass}>Tags</th>
             <th className={thClass}>RSVP</th>
-            <th className={thClass}>Contact Complete</th>
+            <th className={thClass}>Link Copied</th>
             <th className={thClass}>Location Complete</th>
           </tr>
         </thead>
@@ -86,7 +86,12 @@ const GuestTableRow = memo(function GuestTableRow({
   }, [household, onSelectHousehold])
 
   const guestName = `${guest.firstName} ${guest.lastName}`.trim()
-  const contactComplete = Boolean(guest.email && guest.phone)
+  const linkCopiedAt = household.saveTheDateSentAt
+    ? new Date(household.saveTheDateSentAt).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+      })
+    : null
   const locationComplete = Boolean(household.city && household.state && household.country)
   const rsvpSummary = guest.invitations.some((invitation) => invitation.rsvp === 'Attending')
     ? 'Attending'
@@ -103,7 +108,19 @@ const GuestTableRow = memo(function GuestTableRow({
         isSelected ? 'bg-primary/5' : ''
       }`}
     >
-      <td className='px-4 py-3 font-medium text-foreground'>{guestName}</td>
+      <td className='px-4 py-3 font-medium text-foreground'>
+        {/* The row stays clickable for the mouse; the name is the keyboard way in. */}
+        <button
+          type='button'
+          onClick={(event) => {
+            event.stopPropagation()
+            handleClick()
+          }}
+          className='rounded-sm text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+        >
+          {guestName}
+        </button>
+      </td>
       <td className='px-4 py-3'>
         <span className='font-mono text-foreground/60 text-xs'>#{householdNumber}</span>
       </td>
@@ -131,10 +148,8 @@ const GuestTableRow = memo(function GuestTableRow({
         <Badge variant='outline'>{rsvpSummary}</Badge>
       </td>
       <td className='px-4 py-3'>
-        <span
-          className={contactComplete ? 'font-medium text-success' : 'font-medium text-destructive'}
-        >
-          {contactComplete ? 'Complete' : 'Missing'}
+        <span className={linkCopiedAt ? 'font-medium text-success' : 'text-foreground/55'}>
+          {linkCopiedAt ?? 'Not yet'}
         </span>
       </td>
       <td className='px-4 py-3'>

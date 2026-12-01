@@ -172,4 +172,21 @@ describe('GuestCard', () => {
     // Only the regular guest has invitations
     expect(screen.getByText('1 attending')).toBeInTheDocument()
   })
+
+  it('shows when the save the date was sent', () => {
+    render(
+      <GuestCard
+        household={{ ...mockHousehold, saveTheDateSentAt: new Date('2026-12-01T15:00:00.000Z') }}
+        onSelectHousehold={jest.fn()}
+      />
+    )
+
+    expect(screen.getByText('Save the date sent Dec 1')).toBeInTheDocument()
+  })
+
+  it('shows when the save the date has not been sent', () => {
+    render(<GuestCard household={mockHousehold} onSelectHousehold={jest.fn()} />)
+
+    expect(screen.getByText('Save the date not sent')).toBeInTheDocument()
+  })
 })

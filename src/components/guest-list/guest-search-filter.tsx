@@ -14,6 +14,13 @@ type TSelectedRsvpFilter = {
   rsvpValue: string
 }
 
+type TSentFilter = 'sent' | 'not-sent'
+
+const SENT_FILTER_LABELS: Record<TSentFilter, string> = {
+  sent: 'Sent',
+  'not-sent': 'Not sent',
+}
+
 type GuestSearchFilterProps = {
   households: HouseholdWithGuests[]
   setFilteredHouseholds: Dispatch<SetStateAction<HouseholdWithGuests[]>>
@@ -34,10 +41,13 @@ export default function GuestSearchFilter({
   const [selectedTagFilter, setSelectedTagFilter] = useState<string | null>(null)
   const [showCountryDropdown, setShowCountryDropdown] = useState(false)
   const [selectedCountryFilter, setSelectedCountryFilter] = useState<string | null>(null)
+  const [showSentDropdown, setShowSentDropdown] = useState(false)
+  const [selectedSentFilter, setSelectedSentFilter] = useState<TSentFilter | null>(null)
 
   const invitationFilterRef = useOuterClick(() => setShowInvitationDropdown(false))
   const tagFilterRef = useOuterClick(() => setShowTagDropdown(false))
   const countryFilterRef = useOuterClick(() => setShowCountryDropdown(false))
+  const sentFilterRef = useOuterClick(() => setShowSentDropdown(false))
 
   const { data: allTags = [] } = api.guestTag.getAll.useQuery()
 
@@ -59,6 +69,8 @@ export default function GuestSearchFilter({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedCountryFilter(null)
     // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSelectedSentFilter(null)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFilteredHouseholds(households)
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSearchInput('')
@@ -71,12 +83,16 @@ export default function GuestSearchFilter({
     searchText: string,
     rsvpFilter: TSelectedRsvpFilter | null,
     tagFilter: string | null,
-    countryFilter: string | null
+    countryFilter: string | null,
+    sentFilter: TSentFilter | null
   ) => {
     const normalizedSearch = searchText.toLowerCase()
     setFilteredHouseholds(() =>
       households.filter((household) => {
         if (countryFilter && household.country !== countryFilter) return false
+        if (sentFilter && Boolean(household.saveTheDateSentAt) !== (sentFilter === 'sent')) {
+          return false
+        }
 
         if (
           tagFilter &&
@@ -104,29 +120,69 @@ export default function GuestSearchFilter({
 
   const filterHouseholdsBySearch = (searchText: string) => {
     setSearchInput(searchText)
-    filterHouseholds(searchText, selectedRsvpFilter, selectedTagFilter, selectedCountryFilter)
+    filterHouseholds(
+      searchText,
+      selectedRsvpFilter,
+      selectedTagFilter,
+      selectedCountryFilter,
+      selectedSentFilter
+    )
   }
 
   const filterHouseholdsByInvitation = ({ eventId, rsvpValue }: TSelectedRsvpFilter) => {
     setShowInvitationDropdown(false)
     setSelectedRsvpFilter({ eventId, rsvpValue })
-    filterHouseholds(searchInput, { eventId, rsvpValue }, selectedTagFilter, selectedCountryFilter)
+    filterHouseholds(
+      searchInput,
+      { eventId, rsvpValue },
+      selectedTagFilter,
+      selectedCountryFilter,
+      selectedSentFilter
+    )
   }
 
   const filterHouseholdsByTag = (tagId: string) => {
     setShowTagDropdown(false)
     setSelectedTagFilter(tagId)
-    filterHouseholds(searchInput, selectedRsvpFilter, tagId, selectedCountryFilter)
+    filterHouseholds(
+      searchInput,
+      selectedRsvpFilter,
+      tagId,
+      selectedCountryFilter,
+      selectedSentFilter
+    )
   }
 
   const filterHouseholdsByCountry = (country: string) => {
     setShowCountryDropdown(false)
     setSelectedCountryFilter(country)
-    filterHouseholds(searchInput, selectedRsvpFilter, selectedTagFilter, country)
+    filterHouseholds(
+      searchInput,
+      selectedRsvpFilter,
+      selectedTagFilter,
+      country,
+      selectedSentFilter
+    )
+  }
+
+  const filterHouseholdsBySent = (sentFilter: TSentFilter) => {
+    setShowSentDropdown(false)
+    setSelectedSentFilter(sentFilter)
+    filterHouseholds(
+      searchInput,
+      selectedRsvpFilter,
+      selectedTagFilter,
+      selectedCountryFilter,
+      sentFilter
+    )
   }
 
   const hasActiveFilters =
-    !!selectedRsvpFilter || !!selectedTagFilter || !!selectedCountryFilter || !!searchInput
+    !!selectedRsvpFilter ||
+    !!selectedTagFilter ||
+    !!selectedCountryFilter ||
+    !!selectedSentFilter ||
+    !!searchInput
 
   const clearAllFilters = () => {
     setFilteredHouseholds(households)
@@ -134,6 +190,7 @@ export default function GuestSearchFilter({
     setSelectedRsvpFilter(null)
     setSelectedTagFilter(null)
     setSelectedCountryFilter(null)
+    setSelectedSentFilter(null)
   }
 
   const selectedTagName = allTags.find((t) => t.id === selectedTagFilter)?.name
@@ -288,6 +345,41 @@ export default function GuestSearchFilter({
           </div>
         </div>
 
+        <div ref={sentFilterRef}>
+          <div className='relative'>
+            <Button
+              variant='outline'
+              aria-label='Save the Date'
+              onClick={() => setShowSentDropdown((prev) => !prev)}
+              className='w-40 justify-between font-sans text-sm normal-case tracking-normal'
+            >
+              <span className='truncate'>
+                {selectedSentFilter === null
+                  ? 'Save the Date'
+                  : SENT_FILTER_LABELS[selectedSentFilter]}
+              </span>
+              <IoIosArrowDown size={16} />
+            </Button>
+            {showSentDropdown && (
+              <div className='absolute top-full left-0 z-10 mt-1 w-40 rounded-md border bg-popover p-1 shadow-md'>
+                {(Object.keys(SENT_FILTER_LABELS) as TSentFilter[]).map((option) => (
+                  <button
+                    key={option}
+                    type='button'
+                    className='flex w-full cursor-pointer items-center justify-between rounded-sm p-2 text-sm transition-colors hover:bg-accent'
+                    onClick={() => filterHouseholdsBySent(option)}
+                  >
+                    <span>{SENT_FILTER_LABELS[option]}</span>
+                    {selectedSentFilter === option && (
+                      <IoMdCheckmark size={16} className='text-primary' />
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
         {hasActiveFilters && (
           <Button
             variant='ghost'
@@ -317,7 +409,13 @@ export default function GuestSearchFilter({
               className='rounded-full border border-border bg-muted px-2.5 py-1 text-xs'
               onClick={() => {
                 setSelectedRsvpFilter(null)
-                filterHouseholds(searchInput, null, selectedTagFilter, selectedCountryFilter)
+                filterHouseholds(
+                  searchInput,
+                  null,
+                  selectedTagFilter,
+                  selectedCountryFilter,
+                  selectedSentFilter
+                )
               }}
             >
               RSVP: {selectedRsvpFilter.rsvpValue}
@@ -330,7 +428,13 @@ export default function GuestSearchFilter({
               className='rounded-full border border-border bg-muted px-2.5 py-1 text-xs'
               onClick={() => {
                 setSelectedTagFilter(null)
-                filterHouseholds(searchInput, selectedRsvpFilter, null, selectedCountryFilter)
+                filterHouseholds(
+                  searchInput,
+                  selectedRsvpFilter,
+                  null,
+                  selectedCountryFilter,
+                  selectedSentFilter
+                )
               }}
             >
               Tag: {selectedTagName ?? selectedTagFilter} ×
@@ -342,10 +446,34 @@ export default function GuestSearchFilter({
               className='rounded-full border border-border bg-muted px-2.5 py-1 text-xs'
               onClick={() => {
                 setSelectedCountryFilter(null)
-                filterHouseholds(searchInput, selectedRsvpFilter, selectedTagFilter, null)
+                filterHouseholds(
+                  searchInput,
+                  selectedRsvpFilter,
+                  selectedTagFilter,
+                  null,
+                  selectedSentFilter
+                )
               }}
             >
               Country: {selectedCountryFilter} ×
+            </button>
+          ) : null}
+          {selectedSentFilter ? (
+            <button
+              type='button'
+              className='rounded-full border border-border bg-muted px-2.5 py-1 text-xs'
+              onClick={() => {
+                setSelectedSentFilter(null)
+                filterHouseholds(
+                  searchInput,
+                  selectedRsvpFilter,
+                  selectedTagFilter,
+                  selectedCountryFilter,
+                  null
+                )
+              }}
+            >
+              Save the date: {SENT_FILTER_LABELS[selectedSentFilter]} ×
             </button>
           ) : null}
         </div>

@@ -35,6 +35,8 @@ export type Household = {
   country: string | null
   likelihoodOfAttending: number | null
   notes: string | null
+  /** When the couple first copied the household's save-the-date link. */
+  saveTheDateSentAt?: Date | null
 }
 
 /**

@@ -244,9 +244,11 @@ describe('household invite pages', () => {
       'href',
       '/w/harry-and-hermione/save-the-date/update'
     )
-    expect(screen.getByRole('link', { name: /view our website/i })).toHaveAttribute(
+    // The Bluebird card has no website link; the venue town opens Google Maps instead.
+    expect(screen.queryByRole('link', { name: /view our website/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Audubon, Pennsylvania' })).toHaveAttribute(
       'href',
-      '/w/harry-and-hermione'
+      expect.stringContaining('https://www.google.com/maps/search/')
     )
   })
 

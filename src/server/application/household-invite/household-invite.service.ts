@@ -214,6 +214,11 @@ export class HouseholdInviteService {
     const code = household.inviteCode
       ? await this.extendInviteCode(household.id, household.inviteCode, expiresAt)
       : await this.assignInviteCode(household.id, household.guests, expiresAt)
+    // Copying the link is how the couple sends it, so the first copy marks the save the date as sent.
+    await this.db.household.updateMany({
+      where: { id: household.id, saveTheDateSentAt: null },
+      data: { saveTheDateSentAt: new Date() },
+    })
 
     const customDomain = getCustomDomainForSubUrl(website.subUrl)
     const websiteUrl = customDomain

@@ -319,6 +319,9 @@ model Household {
   // an invite link is generated.
   inviteCode           String?   @unique
   inviteCodeExpiresAt  DateTime?
+  // When the couple first copied this household's save-the-date link, i.e.
+  // roughly when it was sent. Null until then; copying again keeps the first date.
+  saveTheDateSentAt    DateTime?
 
   // Relations
   guests         Guest[]          @relation(name: "Household_Guests")

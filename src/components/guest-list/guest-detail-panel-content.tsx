@@ -14,7 +14,6 @@ import {
   GuestDetailSections,
 } from '~/components/guest-list/v2/drawer/guest-detail-sections'
 import { Badge } from '~/components/ui/badge'
-import { PhoneInput } from '~/components/ui/phone-input'
 import {
   Select,
   SelectContent,
@@ -141,6 +140,7 @@ export function GuestDetailPanelContent(props: Readonly<GuestDetailPanelContentP
   } = props
   const [isMembersModalOpen, setIsMembersModalOpen] = useState(false)
   const [copiedInviteLink, setCopiedInviteLink] = useState(false)
+  const utils = api.useUtils()
   const generateHouseholdInviteLink = api.householdInvite.generateLink.useMutation()
   const { data: website } = api.website.getByUserId.useQuery()
   const isWebsiteMissing = website === null
@@ -173,6 +173,10 @@ export function GuestDetailPanelContent(props: Readonly<GuestDetailPanelContentP
         householdId: selectedHousehold.id,
       })
       const copied = await copyToClipboard(result.url)
+      // The first copy marks the save the date as sent; refresh so the list shows it.
+      if (!selectedHousehold.saveTheDateSentAt) {
+        void utils.dashboard.getForActiveWorkspace.invalidate()
+      }
       setCopiedInviteLink(true)
       setTimeout(() => setCopiedInviteLink(false), 2000)
       toast.success(copied ? 'Save-the-date link copied' : 'Save-the-date link ready to copy', {
@@ -214,7 +218,6 @@ export function GuestDetailPanelContent(props: Readonly<GuestDetailPanelContentP
           drawerDraft={drawerDraft}
           updateDraft={updateDraft}
           primaryContactEmail={primaryContact?.email}
-          primaryContactPhone={primaryContact?.phone}
           selectedHousehold={selectedHousehold}
         />
 
@@ -295,10 +298,27 @@ export function GuestDetailPanelContent(props: Readonly<GuestDetailPanelContentP
               .
             </p>
           ) : (
-            <p className='text-foreground/75 text-sm leading-relaxed'>
-              Share a household-specific link that opens the save-the-date and lets this party
-              update their mailing details.
-            </p>
+            <>
+              <p className='text-foreground/75 text-sm leading-relaxed'>
+                Share a household-specific link that opens the save-the-date and lets this party
+                update their mailing details.
+              </p>
+              <p
+                className={`font-medium text-sm ${
+                  selectedHousehold.saveTheDateSentAt ? 'text-success' : 'text-foreground/60'
+                }`}
+              >
+                {selectedHousehold.saveTheDateSentAt
+                  ? `Link first copied ${new Date(
+                      selectedHousehold.saveTheDateSentAt
+                    ).toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })}`
+                  : 'Link not copied yet'}
+              </p>
+            </>
           )}
         </GuestDetailSection>
 
@@ -485,7 +505,6 @@ type ContactAddressSectionProps = {
   drawerDraft: DrawerDraft
   updateDraft: DraftUpdater
   primaryContactEmail: string | null | undefined
-  primaryContactPhone: string | null | undefined
   selectedHousehold: HouseholdWithGuests
 }
 
@@ -496,7 +515,6 @@ function ContactAddressSection(props: Readonly<ContactAddressSectionProps>) {
     drawerDraft,
     updateDraft,
     primaryContactEmail,
-    primaryContactPhone,
     selectedHousehold,
   } = props
 
@@ -536,18 +554,6 @@ function ContactAddressSection(props: Readonly<ContactAddressSectionProps>) {
               value={drawerDraft.email}
               onChange={(event) => updateDraft('email', event.target.value)}
               className='h-9 w-full rounded-md border border-border/70 bg-background px-2.5 text-sm'
-            />
-          </label>
-          {/* biome-ignore lint/a11y/noLabelWithoutControl: PhoneInput renders a nested input element */}
-          <label className='space-y-1'>
-            <span className='font-mono text-[0.55rem] text-foreground/55 uppercase tracking-widest'>
-              Phone
-            </span>
-            <PhoneInput
-              name='phone'
-              value={drawerDraft.phone || undefined}
-              onChange={(nextValue) => updateDraft('phone', nextValue ?? '')}
-              className='w-full'
             />
           </label>
           <label className='space-y-1 sm:col-span-2'>
@@ -654,12 +660,6 @@ function ContactAddressSection(props: Readonly<ContactAddressSectionProps>) {
             Email
           </dt>
           <dd className='text-foreground/85'>{primaryContactEmail ?? 'Not provided'}</dd>
-        </div>
-        <div>
-          <dt className='font-mono text-[0.55rem] text-foreground/55 uppercase tracking-widest'>
-            Phone
-          </dt>
-          <dd className='text-foreground/85'>{primaryContactPhone ?? 'Not provided'}</dd>
         </div>
         <div className='sm:col-span-2'>
           <dt className='font-mono text-[0.55rem] text-foreground/55 uppercase tracking-widest'>

@@ -84,6 +84,11 @@ const getRsvpSummary = (household: HouseholdWithGuests): RsvpSummary => {
   )
 }
 
+const getSaveTheDateLabel = (sentAt: Date | null | undefined): string =>
+  sentAt
+    ? `Save the date sent ${new Date(sentAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+    : 'Save the date not sent'
+
 const getPrimaryGuestName = (household: HouseholdWithGuests): string => {
   const primaryGuest =
     household.guests.find((guest) => guest.isPrimaryContact) ?? household.guests[0]
@@ -203,8 +208,15 @@ function GuestCardComponent({
               )}
           </div>
 
-          <div className='flex items-center justify-end border-border/80 border-t pt-2'>
-            <span className='font-mono text-[0.56rem] text-foreground/55 uppercase tracking-wider'>
+          <div className='flex items-center justify-between gap-3 border-border/80 border-t pt-2'>
+            <span
+              className={`truncate font-mono text-[0.56rem] uppercase tracking-wider ${
+                household.saveTheDateSentAt ? 'text-success' : 'text-foreground/55'
+              }`}
+            >
+              {getSaveTheDateLabel(household.saveTheDateSentAt)}
+            </span>
+            <span className='shrink-0 font-mono text-[0.56rem] text-foreground/55 uppercase tracking-wider'>
               View details →
             </span>
           </div>

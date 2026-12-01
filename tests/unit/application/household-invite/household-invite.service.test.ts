@@ -30,6 +30,7 @@ const createDb = () => {
     household: {
       findFirst: jest.fn(),
       update: jest.fn().mockResolvedValue({}),
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
     },
     website: {
       findFirst: jest.fn(),
@@ -173,6 +174,29 @@ describe('HouseholdInviteService', () => {
         inviteCode: INVITE_CODE,
         inviteCodeExpiresAt: new Date('2027-06-18T12:00:00.000Z'),
       },
+    })
+  })
+
+  it('records when the save the date link was first copied', async () => {
+    const db = createDb()
+    db.household.findFirst.mockResolvedValue({
+      id: 'household-123',
+      weddingId: 'wedding-123',
+      inviteCode: INVITE_CODE,
+      guests: [{ firstName: 'Ada', lastName: 'Lovelace' }],
+    })
+    db.website.findFirst.mockResolvedValue({ subUrl: 'harry-and-hermione' })
+    const service = new HouseholdInviteService(db as never)
+
+    await service.generateInviteLink(authz, 'wedding-123', {
+      householdId: 'household-123',
+      baseUrl: 'https://example.com',
+    })
+
+    // Only stamps a household that has none, so copying again keeps the first date.
+    expect(db.household.updateMany).toHaveBeenCalledWith({
+      where: { id: 'household-123', saveTheDateSentAt: null },
+      data: { saveTheDateSentAt: new Date('2026-06-18T12:00:00.000Z') },
     })
   })
 
