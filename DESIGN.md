@@ -14,17 +14,17 @@ typography:
   display:
     fontFamily: "Cormorant Garamond, Georgia, serif"
     fontSize: "3rem"
-    fontWeight: 300
+    fontWeight: 400
     lineHeight: 1.25
   headline:
     fontFamily: "Cormorant Garamond, Georgia, serif"
     fontSize: "1.875rem"
-    fontWeight: 300
+    fontWeight: 400
     lineHeight: 1.2
   title:
     fontFamily: "Cormorant Garamond, Georgia, serif"
     fontSize: "1.25rem"
-    fontWeight: 400
+    fontWeight: 500
     lineHeight: 1.4
   body:
     fontFamily: "Jost, system-ui, sans-serif"
@@ -33,16 +33,16 @@ typography:
     lineHeight: 1.75
   label:
     fontFamily: "Jost, system-ui, sans-serif"
-    fontSize: "0.75rem"
+    fontSize: "0.8125rem"
     fontWeight: 400
     lineHeight: 1.5
-    letterSpacing: "0.3em"
+    letterSpacing: "0.24em"
   detail:
     fontFamily: "Jost, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
-    letterSpacing: "0.25em"
+    letterSpacing: "0.2em"
   margin-note:
     fontFamily: "La Belle Aurore, cursive"
     fontSize: "1.5rem"
@@ -91,18 +91,18 @@ components:
 
 **Creative North Star: "The Pressed Field Book"**
 
-A naturalist's field book, printed. The observer's half gives the system its precision: ink on paper, details set down in small spaced capitals, a single specimen (the Eastern Phoebe) drawn with care, and one pencilled note in the margin. The letterpress half gives it weight: heavy cotton stock, a pressed phoebe, linen over satin. The spirit, in the couple's words: quiet, observed, a little hand-touched.
+A naturalist's field book, printed. The observer's half gives the system its precision: ink on paper, details set down in small spaced capitals, one drawing (the couple's pair of Eastern Bluebirds) and one pencilled note in the margin. The letterpress half gives it weight: heavy cotton stock, pressed botanicals, linen over satin. The spirit, in the couple's words: quiet, observed, a little hand-touched.
 
 Density is low and deliberate. Generous white space does the "classy" part; the formality is garden cocktail, not black tie. Reading pages are flat paper divided by hairline rules. The home page and the save the date are the couple's paper suite laid on a linen table: cotton cards with a resting shadow, set down at a barely-there angle, with a pressed sage sprig tucked among them. Colour is mostly paper and ink; bluebird and sage do the quiet work, and rust appears once.
 
-Motion is natural history, not interface: the phoebe pumps its tail as a real phoebe does, and calls its own name when tapped. Nothing else moves for its own sake.
+Motion is natural history, not interface: tapped, the bluebirds sing their song. Nothing else moves for its own sake.
 
 **Key Characteristics:**
 - Paper and navy ink carry nearly every pixel.
 - Cormorant Garamond for names and headings, Jost for details, La Belle Aurore for one margin note.
 - Flat paper for reading pages; on the home page and save the date, held cards on a linen ground.
 - Square, printed controls in small spaced capitals.
-- The Eastern Phoebe on a branch leads every page: the engraved drawing on the guest pieces (home, save the date, invitation), the simple brand drawing on notices, the not-found page and the favicon. Pressed botanicals are the only other illustrations.
+- The couple's bird, a pair of Eastern Bluebirds on a branch (loose ink sketch with a light watercolour wash), leads every page and makes the favicon. Pressed botanicals are the only other illustrations.
 
 ## Colors
 
@@ -112,7 +112,7 @@ Mostly paper and ink, with two quiet field colours and one rust accent.
 - **Navy Ink** (navy-ink): all body copy, names, headings and the primary button fill. Reads as fountain-pen ink, never pure black (12.4:1 on paper).
 
 ### Secondary
-- **Bluebird** (bluebird): focus rings, the small accent dot, the phoebe's call. As text it passes only at large sizes (3.8:1 on paper), so it is reserved for type 24px and up.
+- **Bluebird** (bluebird): focus rings, the small accent dot, the bluebirds' song. As text it passes only at large sizes (3.8:1 on paper), so it is reserved for type 24px and up.
 
 ### Tertiary
 - **Rust** (rust): the ampersand between the names, and nothing else on that piece. 3.2:1 on paper: display sizes only.
@@ -138,16 +138,18 @@ Mostly paper and ink, with two quiet field colours and one rust accent.
 **Character:** A light, literary serif for everything a guest would say aloud (names, headings, questions), against a clean geometric sans for everything they would look up (dates, times, directions). The hand-written face is the observer's pencil, not a typeface for content.
 
 ### Hierarchy
-- **Display** (300, 3rem mobile / 4.5rem desktop, 1.25): the couple's names. One per page. On the save-the-date card it steps down to 2.6rem (3.75rem from 768px) to sit inside the card. On the invitation it scales with the page from 40px on phones to about 8rem at its 1280px cap, the page's one oversized moment.
-- **Headline** (300, 1.875rem / 2.25rem, 1.2): section headings such as the FAQ title.
-- **Title** (400, 1.25rem / 1.5rem, 1.4): FAQ questions, event names, card titles.
+- **Display** (400, 3rem mobile / 4.5rem desktop, 1.25): the couple's names. One per page. On the save-the-date card it steps down to 2.6rem (3.75rem from 768px) to sit inside the card. On the invitation it scales with the page from 40px on phones to about 8rem at its 1280px cap, the page's one oversized moment.
+- **Headline** (400, 1.875rem / 2.25rem, 1.2): card and section titles such as the FAQ title and notice titles.
+- **Title** (500, 1.25rem / 1.5rem, 1.4): FAQ questions and the household's names; Medium so they hold at 20px on phones.
 - **Body** (Jost 400, 1rem, 1.75): answers and prose, at most 65ch per line.
-- **Detail** (Jost 400, 0.875rem to 1.125rem, 0.25em tracking, uppercase): the date (1rem, 1.125rem from 768px) and the venue name (0.875rem). The town under the venue is Jost body size in normal case.
-- **Label** (Jost 400, 0.75rem, 0.3em tracking, uppercase): button text and small labels. Never for facts a guest must read.
-- **Margin Note** (La Belle Aurore, 1.5rem): one hand-written aside per piece, in bluebird. On the home page it is the phoebe's "fee-bee".
+- **Detail** (Jost 400, 0.875rem to 1.125rem, 0.2em tracking from 768px and 0.14em on phones, uppercase): the date (1rem, 1.125rem from 768px) and the venue name (0.875rem). The town under the venue is Jost body size in normal case.
+- **Label** (Jost 400, 0.8125rem, 0.24em tracking, uppercase): button text, eyebrows and quiet links. Never for facts a guest must read.
+- **Margin Note** (La Belle Aurore, 1.5rem): one hand-written aside per piece, in bluebird. On the home page it is the bluebirds' song, "tur-a-lee"; on the save the date it is the venue's name, "John James Audubon Center", at 1.5rem to 1.75rem on one line, level with the card, with the town printed beneath; the date stays in printed capitals.
+
+**Line breaks.** Headings and short centred lines use balanced wrapping; answers and messages use pretty wrapping so no word is stranded. Names keep the ampersand with the second name, and dates break only after the weekday.
 
 ### Named Rules
-**The One Pencil Rule.** La Belle Aurore appears at most once per page or card, as an aside. Never for names, headings, dates or anything a guest must read to act.
+**The One Pencil Rule.** La Belle Aurore appears at most once per page or card, as an aside or a greeting. Never for names, dates, places, buttons or anything a guest must read to act.
 
 **The Said-and-Looked-Up Rule.** Serif for what you would say aloud, Jost capitals for what you would look up. A time, date or place is never set in Cormorant, with one exception: the invitation sets the venue's name and town as a spoken line in Cormorant beneath "Ceremony at five o'clock", as in its approved comp.
 
@@ -174,7 +176,7 @@ Flat by default. Pages are one sheet of paper; structure comes from hairline rul
 
 ## Shapes
 
-Square-cornered throughout, like cut card stock: buttons, cards and rules have no radius. Lines are 1px hairlines in linen (dividers) or navy ink (outline buttons). The only curves come from the drawing: the phoebe, its branch and its leaves. The focus ring is the one place a 2px radius appears.
+Square-cornered throughout, like cut card stock: buttons, cards and rules have no radius. Lines are 1px hairlines in linen (dividers) or navy ink (outline buttons). The only curves come from the drawings: the bluebirds, their branch and the pressed botanicals. The focus ring is the one place a 2px radius appears.
 
 ## Components
 
@@ -206,7 +208,7 @@ Printed and quiet.
 - Each stretch draws itself as it scrolls into view (a scroll-driven mask, only where supported and only without reduced motion); the trail is fully visible by default.
 
 ### Notice Card
-- A held piece for moments between states ("RSVPs not yet open", "Invitations to come", not found): paper card, small phoebe, Headline title, one body sentence, and one outline button back to the website.
+- A held piece for moments between states ("RSVPs not yet open", "Invitations to come", not found): paper card, the bluebirds small, Headline title, one body sentence, and one outline button back to the website.
 
 ### FAQ List
 - Headline-sized title, centred. Each question is a Title-weight serif line; its answer follows in faded-ink body text, keeping the couple's line breaks. Items are separated by linen hairlines with 20px vertical padding.
@@ -216,18 +218,15 @@ Printed and quiet.
 - **Card stock** (around #F1ECE3, a seamless 600px tile) with the resting card shadow; cards are square-cut.
 - **Pressed sage sprig:** a raster with its own soft contact shadow, tucked beside or between cards, below the top card.
 
-### The Phoebe (signature)
-- The Eastern Phoebe on a branch, drawn as authored SVG in navy ink, cool greys and sage. It heads every page.
-- On the home page it is a button ("Say hello to the phoebe"). When the page settles it pumps its tail twice, the second dip smaller. Tapped, it pumps again and "fee-bee" drifts out from the beak as a La Belle Aurore margin note in bluebird, then fades. Its focus ring is offset in page paper, not card stock. Easing is `cubic-bezier(0.16, 1, 0.3, 1)`; with reduced motion the tail stays still and the call only fades.
-- Cropped to the bird, it is the favicon.
-
-### Monogram
-- "M & D" in spaced Cormorant capitals (1.5rem) under the phoebe, the ampersand in bluebird italic; 1.5rem keeps the bluebird within the Large-Only Rule.
+### The Bluebirds (signature)
+- A male and a female Eastern Bluebird facing each other on a branch: the couple's own sketch redrawn as loose black ink line with a light, patchy watercolour wash (muted blue backs, dusty rust-orange breasts, white bellies left as paper). A raster (`public/templates/bluebird/plates/bluebirds.png`), shared through the `Bluebirds` component. It heads every page.
+- On the home page it is a button ("Say hello to the bluebirds"). Tapped, "tur-a-lee", the Eastern Bluebird's song, drifts up above the pair as a La Belle Aurore margin note in bluebird, then fades. Easing is `cubic-bezier(0.16, 1, 0.3, 1)`; with reduced motion the song only fades.
+- Cropped to the male's head and breast, it is the favicon.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep every page to paper and navy ink first; reach for bluebird or sage only for focus, the phoebe and botanical lines.
+- **Do** keep every page to paper and navy ink first; reach for bluebird or sage only for focus, the margin note and botanical lines.
 - **Do** separate sections with a full-width linen hairline and at least 48px of space.
 - **Do** set dates, times and places in Jost capitals with 0.25em tracking.
 - **Do** keep every tap target at least 44px tall.
@@ -239,5 +238,5 @@ Printed and quiet.
 - **Don't** use La Belle Aurore more than once per page or card, or for anything a guest must read to act.
 - **Don't** round corners on buttons or cards.
 - **Don't** lift page sections onto cards; only held pieces get the card and shadow.
-- **Don't** add illustrations or icons beside the phoebe and its botanicals.
+- **Don't** add illustrations or icons beside the bluebirds and the botanicals.
 - **Don't** tilt a card more than about 1.5°, or mirror-tile a texture (it draws a visible lattice); textures are seamless tiles.

@@ -40,7 +40,7 @@ describe('InvalidHouseholdInvite', () => {
 
     render(await InvalidHouseholdInvite({ websiteSubUrl: 'hi' }))
 
-    expect(screen.getByRole('img', { name: /eastern phoebe/i })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /eastern bluebirds/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'We could not open this invitation.'
     )

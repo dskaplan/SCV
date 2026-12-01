@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { SaveTheDateSectionContent } from '~/server/domains/website-section/website-section.types'
+import { Bluebirds } from '~/templates/bluebird/components/bluebirds'
 import {
   cardStockStyle,
   Eyebrow,
@@ -9,8 +10,9 @@ import {
   PLATES,
   palette,
   sans,
+  script,
   serif,
-  venueLines,
+  VENUE,
   WEDDING_DATE,
 } from '~/templates/bluebird/components/primitives'
 import type { TemplateSurfaceProps } from '~/templates/types'
@@ -62,6 +64,8 @@ export function BluebirdSaveTheDateCard({
         alt=''
         width={560}
         height={1110}
+        // Pressed into the table: blended so the linen shows through, flat, with no shadow.
+        style={{ mixBlendMode: 'multiply', opacity: 0.85 }}
         className='pointer-events-none absolute top-[14%] -right-10 z-0 h-auto w-28 rotate-[6deg] md:-right-24 md:w-40'
       />
       <article
@@ -69,18 +73,9 @@ export function BluebirdSaveTheDateCard({
         style={cardStockStyle}
       >
         <div className='flex flex-col items-center gap-5 text-center md:gap-6'>
-          <Image
-            src={`${PLATES}/home-phoebe.png`}
-            alt='An Eastern Phoebe perched on a branch'
-            width={980}
-            height={703}
-            priority
-            className='h-auto w-44 md:w-56'
-          />
+          <Bluebirds priority className='w-60 md:w-72' />
           <Eyebrow>{copy?.eyebrow ?? 'Save the Date'}</Eyebrow>
-          <h1
-            className={`${serif} text-balance font-light text-[2.6rem] leading-[1.1] md:text-6xl`}
-          >
+          <h1 className={`${serif} text-balance text-[2.6rem] leading-[1.1] md:text-6xl`}>
             {bride && groom ? (
               <>
                 {bride} <span style={{ color: palette.rust }}>&amp;</span> {groom}
@@ -91,16 +86,20 @@ export function BluebirdSaveTheDateCard({
           </h1>
           <div className='h-px w-16 bg-accent/60' />
           <p
-            className={`${sans} text-base uppercase tracking-[0.2em] md:text-lg md:tracking-[0.25em]`}
+            className={`${sans} text-base uppercase tracking-[0.14em] md:text-lg md:tracking-[0.2em]`}
           >
             {/* Breaks only after "Saturday," on narrow phones. */}
             Saturday, {WEDDING_DATE.replaceAll(' ', '\u00a0')}
           </p>
-          <p
-            className={`${sans} text-muted-foreground text-sm uppercase tracking-[0.12em] md:tracking-[0.25em]`}
-          >
-            {venueLines}
-          </p>
+          {/* The card's one pencilled line: the venue, as if jotted in by the couple. The date stays printed. */}
+          <div className='flex flex-col items-center gap-1'>
+            <p
+              className={`${script} whitespace-nowrap text-[1.5rem] text-accent leading-tight md:text-[1.75rem]`}
+            >
+              {VENUE.name}
+            </p>
+            <p className={`${sans} text-base text-muted-foreground`}>{VENUE.town}</p>
+          </div>
           {copy?.message ? (
             <p className='max-w-md whitespace-pre-line text-base text-muted-foreground leading-7'>
               {copy.message}
@@ -110,7 +109,9 @@ export function BluebirdSaveTheDateCard({
             <div className='w-full border-[#A8B5A0]/60 border-y py-5'>
               <ul className={`${serif} space-y-1 text-xl`}>
                 {household.names.map((name) => (
-                  <li key={name}>{name}</li>
+                  <li key={name} className='font-medium'>
+                    {name}
+                  </li>
                 ))}
               </ul>
             </div>
@@ -121,14 +122,14 @@ export function BluebirdSaveTheDateCard({
           {household ? (
             <Link
               href={household.updateHref}
-              className={`${sans} ${focusRing} inline-flex min-h-11 items-center border border-foreground px-8 text-foreground text-xs uppercase tracking-[0.3em] transition-colors hover:bg-foreground hover:text-background`}
+              className={`${sans} ${focusRing} inline-flex min-h-11 items-center border border-foreground px-8 text-[0.8125rem] text-foreground uppercase tracking-[0.24em] transition-colors hover:bg-foreground hover:text-background`}
             >
               {household.labels.updateDetails}
             </Link>
           ) : null}
           <Link
             href={websiteHref}
-            className={`${sans} ${focusRing} inline-flex min-h-11 items-center px-3 text-muted-foreground text-xs uppercase tracking-[0.3em] underline-offset-4 hover:text-foreground hover:underline`}
+            className={`${sans} ${focusRing} inline-flex min-h-11 items-center px-3 text-muted-foreground text-xs uppercase tracking-[0.22em] underline-offset-4 hover:text-foreground hover:underline`}
           >
             {websiteLabel}
           </Link>
@@ -141,7 +142,7 @@ export function BluebirdSaveTheDateCard({
 export function BluebirdSaveTheDate({ weddingData, path }: Readonly<TemplateSurfaceProps>) {
   return (
     <main
-      className='flex min-h-screen w-full items-center justify-center overflow-x-clip px-4 py-10 md:py-20'
+      className='relative flex min-h-screen w-full items-center justify-center overflow-x-clip px-4 py-10 md:py-20'
       style={linenGroundStyle}
     >
       <BluebirdSaveTheDateCard

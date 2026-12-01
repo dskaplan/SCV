@@ -308,8 +308,8 @@
     min-height: 44px;
     border-radius: 0;
     font-family: var(--tpl-label-font);
-    font-size: 0.75rem;
-    letter-spacing: 0.3em;
+    font-size: 0.8125rem;
+    letter-spacing: 0.24em;
   }
 
   :root [data-wedding-template="bluebird"] .ui-card,
@@ -452,40 +452,6 @@ th {
     }
   }
 
-  /* Bluebird phoebe: Eastern Phoebes pump their tails, so ours does too. */
-  .phoebe-tail {
-    transform-box: view-box;
-    transform-origin: 138px 106px;
-  }
-
-  .phoebe-arrive .phoebe-tail {
-    animation: phoebe-pump 1100ms cubic-bezier(0.16, 1, 0.3, 1) 900ms both;
-  }
-
-  .phoebe-pump .phoebe-tail {
-    animation: phoebe-pump 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  /* Two dips, the second smaller, the way the real bird bobs. */
-  @keyframes phoebe-pump {
-    0%,
-    100% {
-      transform: rotate(0deg);
-    }
-    18% {
-      transform: rotate(-14deg);
-    }
-    45% {
-      transform: rotate(2deg);
-    }
-    62% {
-      transform: rotate(-7deg);
-    }
-    82% {
-      transform: rotate(0.5deg);
-    }
-  }
-
   /*
    * Bluebird home, "the held pieces": three cards laid on linen. From md up every
    * measure is the approved comp's pixel value in container units (1024px wide);
@@ -511,6 +477,9 @@ th {
   }
 
   .hp-sprig {
+    /* Pressed into the table: blended so the linen shows through, flat, with no shadow. */
+    mix-blend-mode: multiply;
+    opacity: 0.85;
     position: absolute;
     z-index: 2;
     right: -30px;
@@ -538,7 +507,7 @@ th {
 
   @media (min-width: 768px) {
     .hp-suite {
-      --hp-track: 0.24em;
+      --hp-track: 0.2em;
       padding: 3.418cqw 0 4.98cqw;
     }
 
@@ -600,12 +569,12 @@ th {
     }
   }
 
-  /* "fee-bee": drifts out from the bill, then fades. */
-  .phoebe-call {
-    animation: phoebe-call 1800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* The bluebirds' song: drifts up from the birds, then fades. */
+  .bird-call {
+    animation: bird-call 1800ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  @keyframes phoebe-call {
+  @keyframes bird-call {
     0% {
       opacity: 0;
       transform: translate(10px, 4px);
@@ -630,18 +599,16 @@ th {
     .envelope-flap,
     .envelope-letter,
     .envelope-overlay,
-    .envelope-reveal-card,
-    .phoebe-arrive .phoebe-tail,
-    .phoebe-pump .phoebe-tail {
+    .envelope-reveal-card {
       animation: none !important;
     }
 
     /* Keep the call legible without the drift. */
-    .phoebe-call {
-      animation-name: phoebe-call-fade;
+    .bird-call {
+      animation-name: bird-call-fade;
     }
 
-    @keyframes phoebe-call-fade {
+    @keyframes bird-call-fade {
       0%,
       100% {
         opacity: 0;

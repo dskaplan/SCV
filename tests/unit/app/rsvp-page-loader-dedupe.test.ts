@@ -109,7 +109,7 @@ describe('rsvp page loader', () => {
     render(page)
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('RSVPs not yet open')
-    expect(screen.getByRole('img', { name: /eastern phoebe/i })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /eastern bluebirds/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /back to the website/i })).toHaveAttribute(
       'href',
       '/w/john-and-jane'

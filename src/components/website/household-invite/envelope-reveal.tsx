@@ -116,7 +116,7 @@ function EnvelopeIntro({
           <span className={`text-2xl text-card-foreground leading-tight ${coupleNameClassName}`}>
             {coupleNames}
           </span>
-          <span className='font-[family-name:var(--tpl-label-font,var(--tpl-body-font))] text-[0.6rem] text-muted-foreground uppercase tracking-[0.28em]'>
+          <span className='font-[family-name:var(--tpl-label-font,var(--tpl-body-font))] text-muted-foreground text-xs uppercase tracking-[0.28em]'>
             {label}
           </span>
           <span className='block h-px w-10 bg-border' />

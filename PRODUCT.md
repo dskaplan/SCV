@@ -20,7 +20,7 @@ Give every guest, in one calm place, what they need to be there: the date and th
 
 ## Positioning
 
-A one-off site for one wedding, not a template-shop page: it is built around Mill Grove, the John James Audubon Center, and the Eastern Phoebe that Audubon banded there to see whether it would come back. "A small bird about returning home."
+A one-off site for one wedding, not a template-shop page: it is built around Mill Grove, the John James Audubon Center, and the couple's own bird: a pair of Eastern Bluebirds facing each other on a branch.
 
 ## Operating Context
 
@@ -43,14 +43,14 @@ From the couple's design direction board, "Field Notes · Bluebird" (`.impeccabl
 - Palette: Paper #F7F5F0, Navy ink #23303B, Bluebird #5B7FA6, Sage #A8B5A0, Linen #E6DDD0, Rust accent #C0794B. Mostly paper and ink; bluebird and sage do the quiet work; rust shows up once per piece, never as foil.
 - Type: Cormorant Garamond for names and headings; Jost for details, times and directions; La Belle Aurore for margin notes only, one per piece.
 - Formality: garden cocktail, not black tie. Linen over satin, heavy paper over shine, generous white space doing the "classy" part.
-- Motif: the Eastern Phoebe on a branch.
-- Finish (print reference): cotton stock with a soft deckled edge, letterpress or blind deboss for the phoebe, pressed native botanicals tucked into envelopes.
+- Motif: a pair of Eastern Bluebirds on a branch, from the couple's own sketch (chosen 30 November 2026, replacing the Eastern Phoebe).
+- Finish (print reference): cotton stock with a soft deckled edge, letterpress or blind deboss for the birds, pressed native botanicals tucked into envelopes.
 
 ## Evidence on Hand
 
 - Couple names, date and venue (above).
 - FAQ: one published question so far ("Will there be snacks?"), edited in the dashboard.
-- The phoebe illustration (authored SVG in `primitives.tsx`) and the direction board.
+- The bluebirds illustration (`public/templates/bluebird/plates/bluebirds.png`, from the couple's sketch `test-bird.jpg`) and the direction board.
 - Not yet available, and not to be invented: schedule, accommodations, travel details, story text, photos, registry, wedding party.
 
 ## Product Principles

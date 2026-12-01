@@ -1,13 +1,14 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import { PhoebeCall } from '~/templates/bluebird/components/phoebe-call'
+import { BirdCall } from '~/templates/bluebird/components/bird-call'
 import {
   cardStockStyle,
   linenGroundStyle,
   PLATES,
   palette,
   sans,
+  script,
   serif,
   VENUE,
   WEDDING_DATE,
@@ -37,26 +38,15 @@ export function BluebirdHome({ weddingData, path, introText }: Readonly<Template
           className='hp-card hp-welcome text-center'
           style={cardStockStyle}
         >
-          <PhoebeCall
-            className='mx-auto block w-[82%] md:w-[73%]'
+          <BirdCall
+            className='mx-auto block w-[86%] md:w-[80%]'
             ringOffsetClassName='focus-visible:ring-offset-card'
-            callClassName='-top-1 left-[78%]'
-            bird={
-              <Image
-                src={`${PLATES}/home-phoebe.png`}
-                alt=''
-                width={980}
-                height={703}
-                priority
-                className='h-auto w-full'
-              />
-            }
           />
           <p className={`${sans} mt-5 uppercase md:mt-[3.4cqw]`} style={capsStyle(16, 20)}>
             Saturday, {WEDDING_DATE.replaceAll(' ', '\u00a0')}
           </p>
           <h1
-            className={`${serif} mt-3 leading-tight md:mt-[3cqw]`}
+            className={`${serif} mt-3 text-balance leading-tight md:mt-[3cqw]`}
             style={{ fontSize: size(44, 84), color: palette.ink }}
           >
             {/* The ampersand stays with the second name when the names wrap. */}
@@ -64,24 +54,27 @@ export function BluebirdHome({ weddingData, path, introText }: Readonly<Template
             {'\u00a0'}
             {groom}
           </h1>
-          <p
-            className={`${sans} mt-4 uppercase leading-relaxed md:mt-[3.2cqw]`}
-            style={capsStyle(14, 19)}
-          >
-            <span className='block text-balance'>
-              <span>{VENUE.name}</span>,
-            </span>
-            <span className='block'>{VENUE.town}</span>
-          </p>
+          {/* The venue in the couple's hand, as on the save the date; the town stays printed. */}
+          <div className='mt-4 flex flex-col items-center gap-1 md:mt-[3.2cqw]'>
+            <p
+              className={`${script} whitespace-nowrap text-accent leading-tight`}
+              style={{ fontSize: size(24, 30) }}
+            >
+              {VENUE.name}
+            </p>
+            <p className={`${sans} text-muted-foreground`} style={{ fontSize: size(16, 19) }}>
+              {VENUE.town}
+            </p>
+          </div>
           {introText ? (
-            <p className='mx-auto mt-6 max-w-md text-base text-muted-foreground leading-7'>
+            <p className='mx-auto mt-6 max-w-md text-pretty text-base text-muted-foreground leading-7'>
               {introText}
             </p>
           ) : null}
           {rsvpHref ? (
             <Link
               href={rsvpHref}
-              className={`${sans} mt-8 inline-flex min-h-11 items-center bg-primary px-8 text-primary-foreground text-xs uppercase tracking-[0.3em] transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-card`}
+              className={`${sans} mt-8 inline-flex min-h-11 items-center bg-primary px-8 text-[0.8125rem] text-primary-foreground uppercase tracking-[0.24em] transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-card`}
             >
               RSVP
             </Link>
@@ -116,7 +109,7 @@ export function BluebirdHome({ weddingData, path, introText }: Readonly<Template
           >
             <h2
               id='faq-heading'
-              className={`${serif} leading-tight`}
+              className={`${serif} text-balance leading-tight`}
               style={{ fontSize: size(30, 56) }}
             >
               {faq.heading}
@@ -127,11 +120,11 @@ export function BluebirdHome({ weddingData, path, introText }: Readonly<Template
                   key={item.question}
                   className='border-muted-foreground/30 border-b py-4 md:py-[1.2cqw]'
                 >
-                  <dt className={serif} style={{ fontSize: size(20, 34) }}>
+                  <dt className={`${serif} font-medium`} style={{ fontSize: size(20, 34) }}>
                     {item.question}
                   </dt>
                   <dd
-                    className={`${sans} mt-1 whitespace-pre-line text-muted-foreground`}
+                    className={`${sans} mt-1 whitespace-pre-line text-pretty text-muted-foreground`}
                     style={{ fontSize: size(16, 22) }}
                   >
                     {item.answer}

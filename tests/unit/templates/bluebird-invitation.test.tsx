@@ -24,12 +24,12 @@ describe('Bluebird invitation', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Micaela & David')
   })
 
-  it('opens with the same engraved phoebe as the home page and save the date', () => {
+  it('opens with the couple’s bluebirds, the same drawing as every page', () => {
     render(<BluebirdInvitation path='/w/md' weddingData={wedding as never} />)
 
-    expect(screen.getByRole('img', { name: /eastern phoebe/i })).toHaveAttribute(
+    expect(screen.getByRole('img', { name: /eastern bluebirds/i })).toHaveAttribute(
       'src',
-      expect.stringContaining('home-phoebe')
+      expect.stringContaining('bluebirds')
     )
   })
 

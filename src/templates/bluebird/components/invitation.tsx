@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { type CSSProperties, type ReactNode, useId } from 'react'
+import { Bluebirds } from '~/templates/bluebird/components/bluebirds'
 import {
   palette,
   sans,
@@ -153,17 +154,11 @@ export function BluebirdInvitation({ weddingData, path }: Readonly<TemplateSurfa
 
   return (
     <main className='min-h-screen w-full bg-background text-foreground'>
-      <article className='mx-auto w-full max-w-[1280px] px-4 [--inv-track:0.16em] [container-type:inline-size] md:px-0 md:[--inv-track:0.22em]'>
+      <article className='mx-auto w-full max-w-[1280px] px-4 [--inv-track:0.16em] [container-type:inline-size] md:px-0 md:[--inv-track:0.2em]'>
         <header className='flex flex-col items-center text-center' style={{ paddingTop: cq(48) }}>
-          <Image
-            src={`${PLATES}/home-phoebe.png`}
-            alt='An Eastern Phoebe perched on a branch'
-            width={980}
-            height={703}
-            priority
-            className='h-auto object-contain'
-            style={{ width: `max(150px, ${cq(240)})` }}
-          />
+          <div style={{ width: `max(200px, ${cq(300)})` }}>
+            <Bluebirds priority className='w-full' />
+          </div>
           <p
             className={`${sans} mx-auto text-balance uppercase`}
             style={{ ...capsStyle, lineHeight: 2, maxWidth: cq(640), marginTop: cq(2) }}
@@ -171,7 +166,7 @@ export function BluebirdInvitation({ weddingData, path }: Readonly<TemplateSurfa
             {copy?.preface ?? DEFAULT_INVITE_LINE}
           </p>
           <h1
-            className={`${serif} font-light leading-none`}
+            className={`${serif} text-balance leading-none`}
             style={{ fontSize: `max(40px, ${cq(103)})`, marginTop: cq(18) }}
           >
             {bride} <span style={{ color: palette.rust }}>&amp;</span> {groom}

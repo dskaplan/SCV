@@ -147,6 +147,13 @@ describe('Bluebird home', () => {
     expect(names.compareDocumentPosition(venue) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
+  it('pencils the venue in the couple’s hand, as on the save the date', () => {
+    render(<BluebirdHome path='/w/md' weddingData={wedding as never} />)
+
+    expect(screen.getByText('John James Audubon Center').className).toContain('tpl-script-font')
+    expect(screen.getByText('Audubon, Pennsylvania')).toBeInTheDocument()
+  })
+
   it('links to the RSVP page only when RSVP is open', () => {
     const { unmount } = render(<BluebirdHome path='/w/md' weddingData={wedding as never} />)
     expect(screen.getAllByRole('link', { name: /rsvp/i })[0]).toHaveAttribute('href', '/w/md/rsvp')

@@ -229,14 +229,14 @@ describe('household invite pages', () => {
       })
     )
 
-    expect(screen.getByRole('img', { name: /eastern phoebe/i })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /eastern bluebirds/i })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /google calendar/i })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hermione & Harry')
     expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
     // The date reads the way the couple writes it, not the app's US format.
     expect(screen.getByText('Saturday, 11 September 2027')).toBeInTheDocument()
-    // The same engraved phoebe as the home page, so the suite of cards matches.
-    expect(container.querySelector('img[src*="home-phoebe"]')).toBeInTheDocument()
+    // The couple's bluebirds, the same drawing as every other page.
+    expect(container.querySelector('img[src*="bluebirds"]')).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Your details were updated.')
     // Explains why the guest is being asked for their details.
     expect(screen.getByText(/correct names and mailing address/i)).toBeInTheDocument()
