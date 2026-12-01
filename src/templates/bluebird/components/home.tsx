@@ -46,7 +46,7 @@ export function BluebirdHome({ weddingData, path, introText }: Readonly<Template
             Saturday, {WEDDING_DATE.replaceAll(' ', '\u00a0')}
           </p>
           <h1
-            className={`${serif} mt-3 text-balance leading-tight md:mt-[3cqw]`}
+            className={`${serif} mt-6 text-balance leading-tight md:mt-[3cqw]`}
             style={{ fontSize: size(44, 84), color: palette.ink }}
           >
             {/* The ampersand stays with the second name when the names wrap. */}
@@ -55,7 +55,7 @@ export function BluebirdHome({ weddingData, path, introText }: Readonly<Template
             {groom}
           </h1>
           {/* The venue in the couple's hand, as on the save the date; the town stays printed. */}
-          <div className='mt-4 flex flex-col items-center gap-1 md:mt-[3.2cqw]'>
+          <div className='mt-5 flex flex-col items-center gap-1 md:mt-[3.2cqw]'>
             <p
               className={`${script} whitespace-nowrap text-accent leading-tight`}
               style={{ fontSize: size(24, 30) }}
@@ -94,7 +94,7 @@ export function BluebirdHome({ weddingData, path, introText }: Readonly<Template
           className='hp-card hp-notes text-center'
           style={cardStockStyle}
         >
-          <p className={`${serif} italic leading-tight`} style={{ fontSize: size(26, 44) }}>
+          <p className={`${serif} italic leading-snug`} style={{ fontSize: size(26, 44) }}>
             Schedule and accommodations <br />
             coming soon
           </p>
@@ -118,13 +118,13 @@ export function BluebirdHome({ weddingData, path, introText }: Readonly<Template
               {faq.items.map((item) => (
                 <div
                   key={item.question}
-                  className='border-muted-foreground/30 border-b py-4 md:py-[1.2cqw]'
+                  className='border-muted-foreground/30 border-b py-4 last:border-b-0 md:py-[1.2cqw]'
                 >
                   <dt className={`${serif} font-medium`} style={{ fontSize: size(20, 34) }}>
                     {item.question}
                   </dt>
                   <dd
-                    className={`${sans} mt-1 whitespace-pre-line text-pretty text-muted-foreground`}
+                    className={`${sans} mt-1 whitespace-pre-line text-pretty text-muted-foreground leading-[1.75]`}
                     style={{ fontSize: size(16, 22) }}
                   >
                     {item.answer}

@@ -5,7 +5,7 @@ colors:
   paper: "#F7F5F0"
   card-stock: "#FBFAF6"
   navy-ink: "#23303B"
-  faded-ink: "#5E6A74"
+  faded-ink: "#515C66"
   bluebird: "#5B7FA6"
   sage: "#A8B5A0"
   linen: "#E6DDD0"
@@ -120,7 +120,7 @@ Mostly paper and ink, with two quiet field colours and one rust accent.
 ### Neutral
 - **Paper** (paper): the page itself.
 - **Card Stock** (card-stock): the surface of a lifted card, a shade brighter than the page so it reads as a separate sheet.
-- **Faded Ink** (faded-ink): secondary copy, venue town, answers, quiet links (5.1:1 on paper).
+- **Faded Ink** (faded-ink): secondary copy, venue town, answers, quiet links (6.2:1 on paper, 5.8:1 on card stock).
 - **Linen** (linen): hairline rules and borders between sections.
 - **Sage** (sage): the branch, leaves and botanical lines. Never text (2.0:1).
 

@@ -59,6 +59,32 @@ describe('resolveInvitedHousehold', () => {
     expect(mockGetInviteData).toHaveBeenCalledWith('johnandjane', 'good-token')
   })
 
+  it('greets an unnamed plus-one as "Guest", as the save the date names them', async () => {
+    mockGetInviteData.mockResolvedValue({
+      guests: [
+        { id: 1, firstName: 'Maddy', lastName: 'Salzman', isTagAlong: false },
+        { id: 2, firstName: 'Plus One', lastName: '', isTagAlong: true },
+      ],
+    })
+
+    await expect(resolveInvitedHousehold('johnandjane', 'good-token')).resolves.toMatchObject({
+      greeting: 'Maddy & Guest',
+    })
+  })
+
+  it('greets a named plus-one by their name', async () => {
+    mockGetInviteData.mockResolvedValue({
+      guests: [
+        { id: 1, firstName: 'Maddy', lastName: 'Salzman', isTagAlong: false },
+        { id: 2, firstName: 'Sam', lastName: 'Lee', isTagAlong: true },
+      ],
+    })
+
+    await expect(resolveInvitedHousehold('johnandjane', 'good-token')).resolves.toMatchObject({
+      greeting: 'Maddy & Sam',
+    })
+  })
+
   it('ignores blank first names and returns null when none remain', async () => {
     mockGetInviteData.mockResolvedValue({
       guests: [{ id: 1, firstName: '   ', lastName: 'Stone', isTagAlong: false }],

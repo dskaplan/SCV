@@ -15,7 +15,7 @@ const card = '0.9848 0.0054 95.10' // #FBFAF6
 const ink = '0.3023 0.0266 244.36' // #23303B
 const bluebird = '0.5852 0.0728 251.08' // #5B7FA6
 const linen = '0.9011 0.0201 77.31' // #E6DDD0
-const mutedInk = '0.5177 0.0216 243.26' // #5E6A74
+const mutedInk = '0.47 0.0216 243.26' // #515C66: 5.8:1 on card stock, clear of AA where the texture darkens it
 
 const cssVars: CSSProperties = {
   '--background': paper,

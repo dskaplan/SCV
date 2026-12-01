@@ -1,3 +1,4 @@
+import { UNNAMED_TAG_ALONG_NAME } from '~/lib/constants/guest'
 import { householdInviteService } from '~/server/application/household-invite'
 
 /** Personalised greeting details for a recognised, invited household. */
@@ -21,6 +22,13 @@ export const formatHouseholdGreeting = (firstNames: string[]): string => {
   return `${head.join(', ')} & ${tail}`
 }
 
+/** An unnamed plus-one is greeted as "Guest", as the save the date names them. */
+const greetingName = (guest: { firstName: string; isTagAlong?: boolean | null }) => {
+  const firstName = guest.firstName.trim()
+  const unnamed = firstName === '' || firstName === UNNAMED_TAG_ALONG_NAME
+  return guest.isTagAlong === true && unnamed ? 'Guest' : firstName
+}
+
 /**
  * Resolve the household behind a guest's invite token so their wedding website
  * can greet them by name. Returns null when there is no token, the token is
@@ -36,7 +44,7 @@ export async function resolveInvitedHousehold(
   if (!inviteData) return null
 
   const guestFirstNames = inviteData.guests
-    .map((guest) => guest.firstName.trim())
+    .map((guest) => greetingName(guest))
     .filter((firstName) => firstName.length > 0)
 
   if (guestFirstNames.length === 0) return null

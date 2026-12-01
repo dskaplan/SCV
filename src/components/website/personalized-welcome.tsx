@@ -15,12 +15,13 @@ export function PersonalizedWelcome({ invitedHousehold }: Readonly<PersonalizedW
 
   return (
     <aside
-      className='w-full border-border/60 border-b bg-primary/5 px-6 py-3 text-center'
+      className='ui-welcome w-full border-border/60 border-b bg-primary/5 px-6 py-3 text-center'
       aria-label='Personalized welcome'
     >
-      <p className={`text-foreground/80 text-sm tracking-wide ${labelFont}`}>
-        Welcome, <span className='font-medium text-foreground'>{invitedHousehold.greeting}</span> —
-        we&apos;re so glad you&apos;re here.
+      {/* 16px: the guest-site floor, for older relatives on phones. */}
+      <p className={`text-balance text-base text-foreground/80 tracking-wide ${labelFont}`}>
+        Welcome, <span className='font-medium text-foreground'>{invitedHousehold.greeting}</span>
+        {' \u2014 '}we&apos;re so glad you&apos;re here.
       </p>
     </aside>
   )

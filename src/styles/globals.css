@@ -324,6 +324,17 @@
     font-size: 1rem;
   }
 
+  /* The welcome line lies on the same linen table as the cards beneath it, not on a grey app bar. */
+  :root [data-wedding-template="bluebird"] .ui-welcome {
+    border: 0;
+    background: #d3cabe url("/templates/bluebird/plates/home-ground.png") 0 0 / 512px 512px;
+    padding-block: 20px 4px;
+  }
+
+  :root [data-wedding-template="bluebird"] .ui-welcome p {
+    color: oklch(var(--foreground));
+  }
+
   /* Outline buttons draw a navy-ink hairline, not a linen one. */
   :root [data-wedding-template="bluebird"] .ui-button.border {
     border-color: oklch(var(--foreground));
@@ -493,7 +504,7 @@ th {
     width: 92%;
     margin-top: -18px;
     rotate: -1deg;
-    padding: 56px 24px 64px;
+    padding: 48px 24px 56px;
   }
 
   .hp-faq {
@@ -529,15 +540,13 @@ th {
       rotate: 0deg;
     }
 
+    /* Centred, as in the comp; the top and bottom padding clear the cards that overlap it. */
     .hp-notes {
       width: 65.625cqw;
-      min-height: 37.6cqw;
       margin-top: -9.766cqw;
       margin-left: 3.711cqw;
       rotate: -1deg;
-      padding: 15.5cqw 4cqw 16cqw;
-      text-align: left;
-      padding-left: 10.5cqw;
+      padding: 14cqw 4cqw 14cqw;
     }
 
     .hp-faq {
