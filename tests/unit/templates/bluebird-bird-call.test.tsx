@@ -17,4 +17,10 @@ describe('Bluebird bird call', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('tur-a-lee')
   })
+
+  it('can sing once on arrival', () => {
+    render(<BirdCall singOnArrival />)
+
+    expect(screen.getByRole('status')).toHaveTextContent('tur-a-lee')
+  })
 })

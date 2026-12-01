@@ -10,6 +10,8 @@ type BirdCallProps = {
   bird?: ReactNode
   /** Ring offset colour: the page paper by default, card stock when the birds sit on a card. */
   ringOffsetClassName?: string
+  /** Sing once, unprompted, a beat after the page appears: the birds' thank-you. */
+  singOnArrival?: boolean
 }
 
 /** Tap the bluebirds and they sing the Eastern Bluebird's song, pencilled above them. */
@@ -17,8 +19,10 @@ export function BirdCall({
   className = '',
   bird,
   ringOffsetClassName = 'focus-visible:ring-offset-background',
+  singOnArrival = false,
 }: Readonly<BirdCallProps>) {
-  const [calls, setCalls] = useState(0)
+  const [calls, setCalls] = useState(singOnArrival ? 1 : 0)
+  const isArrivalCall = singOnArrival && calls === 1
 
   return (
     <button
@@ -34,7 +38,10 @@ export function BirdCall({
       >
         {/* Re-keyed per call so the song replays on every tap. */}
         {calls > 0 ? (
-          <span key={calls} className='bird-call block'>
+          <span
+            key={calls}
+            className={`bird-call block ${isArrivalCall ? 'bird-call-arrival' : ''}`}
+          >
             tur-a-lee
           </span>
         ) : null}

@@ -221,6 +221,7 @@ Printed and quiet.
 ### The Bluebirds (signature)
 - A male and a female Eastern Bluebird facing each other on a branch: the couple's own sketch redrawn as loose black ink line with a light, patchy watercolour wash (muted blue backs, dusty rust-orange breasts, white bellies left as paper). A raster (`public/templates/bluebird/plates/bluebirds.png`), shared through the `Bluebirds` component. It heads every page.
 - On the home page it is a button ("Say hello to the bluebirds"). Tapped, "tur-a-lee", the Eastern Bluebird's song, drifts up above the pair as a La Belle Aurore margin note in bluebird, then fades. Easing is `cubic-bezier(0.16, 1, 0.3, 1)`; with reduced motion the song only fades.
+- The save the date's bluebirds sing the same way when tapped. When a guest returns from updating their details, the pair sing once unprompted, 700ms after the card appears: their thank-you, beside the printed "Your details were updated." The song is transient, so the venue stays the card's one standing pencilled note.
 - Cropped to the male's head and breast, it is the favicon.
 
 ## Do's and Don'ts

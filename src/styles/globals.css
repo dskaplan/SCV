@@ -583,6 +583,11 @@ th {
     animation: bird-call 1800ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
+  /* The thank-you song waits a beat, so it reads as a reply rather than part of the page load. */
+  .bird-call-arrival {
+    animation-delay: 700ms;
+  }
+
   @keyframes bird-call {
     0% {
       opacity: 0;

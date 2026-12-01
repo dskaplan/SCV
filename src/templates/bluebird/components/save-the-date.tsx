@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { SaveTheDateSectionContent } from '~/server/domains/website-section/website-section.types'
+import { BirdCall } from '~/templates/bluebird/components/bird-call'
 import { Bluebirds } from '~/templates/bluebird/components/bluebirds'
 import {
   cardStockStyle,
@@ -71,7 +72,13 @@ export function BluebirdSaveTheDateCard({
         style={cardStockStyle}
       >
         <div className='flex flex-col items-center gap-6 text-center md:gap-8'>
-          <Bluebirds priority className='w-60 md:w-72' />
+          {/* The same birds as the home page, and they sing the same way; after a guest saves their details, they sing unprompted. */}
+          <BirdCall
+            className='block w-60 md:w-72'
+            bird={<Bluebirds priority className='w-full' />}
+            ringOffsetClassName='focus-visible:ring-offset-card'
+            singOnArrival={household?.updated ?? false}
+          />
           {/* The eyebrow belongs to the names; the date and place form one tight group below the rule. */}
           <div className='flex flex-col items-center gap-2 md:gap-3'>
             <Eyebrow>{copy?.eyebrow ?? 'Save the Date'}</Eyebrow>

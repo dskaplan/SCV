@@ -237,7 +237,9 @@ describe('household invite pages', () => {
     expect(screen.getByText('Saturday, 11 September 2027')).toBeInTheDocument()
     // The couple's bluebirds, the same drawing as every other page.
     expect(container.querySelector('img[src*="bluebirds"]')).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Your details were updated.')
+    expect(screen.getByText('Your details were updated.')).toHaveAttribute('role', 'status')
+    // The bluebirds sing their thanks.
+    expect(screen.getByText('tur-a-lee')).toBeInTheDocument()
     // Explains why the guest is being asked for their details.
     expect(screen.getByText(/correct names and mailing address/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /update your details/i })).toHaveAttribute(
