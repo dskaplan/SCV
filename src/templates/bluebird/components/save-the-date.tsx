@@ -23,7 +23,6 @@ type BluebirdSaveTheDateCardProps = {
   bride: string
   groom: string
   copy?: SaveTheDateSectionContent
-  mapLabel?: string
   /** Present on a guest's own save the date (reached from their household link). */
   household?: {
     names: string[]
@@ -42,7 +41,6 @@ export function BluebirdSaveTheDateCard({
   bride,
   groom,
   copy,
-  mapLabel = 'View in Google Maps',
   household,
 }: Readonly<BluebirdSaveTheDateCardProps>) {
   const footnote = copy?.footnote ?? household?.labels.note ?? 'Formal invitation to follow.'
@@ -52,7 +50,7 @@ export function BluebirdSaveTheDateCard({
       {household?.updated ? (
         <p
           role='status'
-          className={`${sans} flex items-center gap-2 text-foreground text-sm tracking-wide`}
+          className={`${sans} flex items-center gap-2 text-base text-foreground tracking-wide`}
         >
           <span aria-hidden className='size-1.5 rounded-full bg-accent' />
           {household.labels.detailsUpdated}
@@ -80,7 +78,9 @@ export function BluebirdSaveTheDateCard({
             <h1 className={`${serif} text-balance text-[2.6rem] leading-[1.1] md:text-6xl`}>
               {bride && groom ? (
                 <>
-                  {bride} <span style={{ color: palette.rust }}>&amp;</span> {groom}
+                  {bride} <span style={{ color: palette.rust }}>&amp;</span>
+                  {'\u00a0'}
+                  {groom}
                 </>
               ) : (
                 bride || groom
@@ -102,47 +102,47 @@ export function BluebirdSaveTheDateCard({
               >
                 {VENUE.name}
               </p>
-              <p className={`${sans} text-base text-muted-foreground`}>{VENUE.town}</p>
+              {/* The town quietly opens the venue in Google Maps; padding widens the tap area without moving the line. */}
+              <a
+                href={VENUE_MAP_URL}
+                target='_blank'
+                rel='noreferrer'
+                className={`${sans} ${focusRing} -my-3 inline-block py-3 text-base text-muted-foreground transition-colors hover:text-foreground`}
+              >
+                {VENUE.town}
+              </a>
             </div>
           </div>
           {copy?.message ? (
-            <p className='max-w-md whitespace-pre-line text-base text-muted-foreground leading-7'>
+            <p className='max-w-md whitespace-pre-line text-pretty text-base text-muted-foreground leading-7'>
               {copy.message}
             </p>
           ) : null}
           {household ? (
             <div className='w-full border-[#A8B5A0]/60 border-y py-5'>
-              <ul className={`${serif} space-y-1 text-xl`}>
+              <ul className={`${serif} space-y-1 text-balance text-xl leading-snug md:text-2xl`}>
                 {household.names.map((name) => (
                   <li key={name} className='font-medium'>
-                    {name}
+                    {/* The ampersand stays with the second name. */}
+                    {name.replaceAll(' & ', ' &\u00a0')}
                   </li>
                 ))}
               </ul>
             </div>
           ) : null}
-          <p className={`${serif} max-w-sm text-lg text-muted-foreground italic leading-relaxed`}>
+          <p
+            className={`${serif} max-w-sm text-balance text-lg text-muted-foreground italic leading-relaxed`}
+          >
             {footnote}
           </p>
-          {/* The two actions travel together: the reply first, the map as its quiet companion. */}
-          <div className='flex flex-col items-center gap-2'>
-            {household ? (
-              <Link
-                href={household.updateHref}
-                className={`${sans} ${focusRing} inline-flex min-h-11 items-center border border-foreground px-8 text-[0.8125rem] text-foreground uppercase tracking-[0.24em] transition-colors hover:bg-foreground hover:text-background`}
-              >
-                {household.labels.updateDetails}
-              </Link>
-            ) : null}
-            <a
-              href={VENUE_MAP_URL}
-              target='_blank'
-              rel='noreferrer'
-              className={`${sans} ${focusRing} inline-flex min-h-11 items-center px-3 text-muted-foreground text-xs uppercase tracking-[0.22em] underline underline-offset-4 transition-colors hover:text-foreground`}
+          {household ? (
+            <Link
+              href={household.updateHref}
+              className={`${sans} ${focusRing} inline-flex min-h-11 items-center border border-foreground px-8 text-[0.8125rem] text-foreground uppercase tracking-[0.24em] transition-colors hover:bg-foreground hover:text-background`}
             >
-              {mapLabel}
-            </a>
-          </div>
+              {household.labels.updateDetails}
+            </Link>
+          ) : null}
         </div>
       </article>
     </div>
