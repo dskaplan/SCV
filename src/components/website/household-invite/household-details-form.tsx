@@ -22,6 +22,35 @@ const labelFont = 'font-[family-name:var(--tpl-label-font,var(--tpl-body-font))]
 
 const valueOrEmpty = (value: string | null) => value ?? ''
 
+type ZippopotamPlace = { 'place name': string; 'state abbreviation': string }
+
+// Fills city, state and country from a US zip code, keeping anything the guest typed.
+// Free, keyless lookup; if it fails the guest just types the address as usual.
+async function fillFromZip(zipInput: HTMLInputElement) {
+  const form = zipInput.form
+  if (!form) return
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement
+  const zip = zipInput.value.trim()
+  const country = field('country')
+  if (!/^\d{5}$/.test(zip)) return
+  if (country.value.trim() && !/^(us|usa|united states)$/i.test(country.value.trim())) return
+
+  try {
+    const res = await fetch(`https://api.zippopotam.us/us/${zip}`)
+    if (!res.ok) return
+    const place = ((await res.json()) as { places?: ZippopotamPlace[] }).places?.[0]
+    if (!place) return
+    const fillIfEmpty = (input: HTMLInputElement, value: string) => {
+      if (!input.value.trim()) input.value = value
+    }
+    fillIfEmpty(field('city'), place['place name'])
+    fillIfEmpty(field('state'), place['state abbreviation'])
+    fillIfEmpty(country, 'United States')
+  } catch {
+    // Offline or blocked: nothing to fill.
+  }
+}
+
 export function HouseholdDetailsForm({
   inviteData,
   action,
@@ -97,6 +126,7 @@ export function HouseholdDetailsForm({
             <Input
               id='address1'
               name='address1'
+              autoComplete='address-line1'
               defaultValue={valueOrEmpty(inviteData.household.address1)}
             />
           </div>
@@ -105,22 +135,9 @@ export function HouseholdDetailsForm({
             <Input
               id='address2'
               name='address2'
+              autoComplete='address-line2'
               defaultValue={valueOrEmpty(inviteData.household.address2)}
             />
-          </div>
-          <div className='grid gap-4 md:grid-cols-2'>
-            <div className='space-y-2'>
-              <Label htmlFor='city'>{t('city')}</Label>
-              <Input id='city' name='city' defaultValue={valueOrEmpty(inviteData.household.city)} />
-            </div>
-            <div className='space-y-2'>
-              <Label htmlFor='state'>{t('stateProvince')}</Label>
-              <Input
-                id='state'
-                name='state'
-                defaultValue={valueOrEmpty(inviteData.household.state)}
-              />
-            </div>
           </div>
           <div className='grid gap-4 md:grid-cols-2'>
             <div className='space-y-2'>
@@ -128,14 +145,39 @@ export function HouseholdDetailsForm({
               <Input
                 id='zipCode'
                 name='zipCode'
+                autoComplete='postal-code'
+                onBlur={(event) => fillFromZip(event.currentTarget)}
                 defaultValue={valueOrEmpty(inviteData.household.zipCode)}
               />
             </div>
+          </div>
+          <div className='grid gap-4 md:grid-cols-2'>
+            <div className='space-y-2'>
+              <Label htmlFor='city'>{t('city')}</Label>
+              <Input
+                id='city'
+                name='city'
+                autoComplete='address-level2'
+                defaultValue={valueOrEmpty(inviteData.household.city)}
+              />
+            </div>
+            <div className='space-y-2'>
+              <Label htmlFor='state'>{t('stateProvince')}</Label>
+              <Input
+                id='state'
+                name='state'
+                autoComplete='address-level1'
+                defaultValue={valueOrEmpty(inviteData.household.state)}
+              />
+            </div>
+          </div>
+          <div className='grid gap-4 md:grid-cols-2'>
             <div className='space-y-2'>
               <Label htmlFor='country'>{t('country')}</Label>
               <Input
                 id='country'
                 name='country'
+                autoComplete='country-name'
                 defaultValue={valueOrEmpty(inviteData.household.country)}
               />
             </div>

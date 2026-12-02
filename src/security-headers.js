@@ -33,7 +33,13 @@ export function buildContentSecurityPolicy({ isDev = false } = {}) {
     'img-src': ["'self'", 'data:', 'blob:', 'https:'],
     'font-src': ["'self'", 'data:'],
     // vercel.com: Vercel Blob client uploads. amazonaws.com: legacy S3 cover photo uploads.
-    'connect-src': ["'self'", 'https://vercel.com', 'https://*.amazonaws.com'],
+    // zippopotam.us: zip code to city/state lookup on the save the date details form.
+    'connect-src': [
+      "'self'",
+      'https://vercel.com',
+      'https://*.amazonaws.com',
+      'https://api.zippopotam.us',
+    ],
     // Vendor quote PDFs render in an iframe from Vercel Blob.
     'frame-src': ["'self'", 'https://*.public.blob.vercel-storage.com'],
     'worker-src': ["'self'", 'blob:'],

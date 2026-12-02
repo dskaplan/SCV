@@ -55,6 +55,10 @@ describe('buildContentSecurityPolicy', () => {
     expect(csp).toContain("worker-src 'self' blob:")
     expect(csp).toContain("img-src 'self' data: blob: https:")
   })
+
+  it('lets the save the date form look up a US zip code', () => {
+    expect(buildContentSecurityPolicy()).toMatch(/connect-src [^;]*https:\/\/api\.zippopotam\.us/)
+  })
 })
 
 describe('CSP shape', () => {
