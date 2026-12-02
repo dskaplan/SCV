@@ -107,7 +107,7 @@ export function HouseholdDetailsForm({
                     name={`guest-${guest.id}-email`}
                     type='email'
                     placeholder={index === 0 ? undefined : t('optional')}
-                    className='placeholder:text-muted-foreground/60'
+                    className='placeholder:text-muted-foreground/45'
                     defaultValue={valueOrEmpty(guest.email)}
                   />
                 </div>
