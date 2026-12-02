@@ -27,6 +27,7 @@
     "firstName": "Nombre",
     "lastName": "Apellido",
     "email": "Correo electrónico",
+    "optional": "Opcional",
     "phone": "Teléfono",
     "mailingAddress": "Dirección postal",
     "streetAddress": "Dirección",

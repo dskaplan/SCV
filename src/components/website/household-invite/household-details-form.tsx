@@ -75,7 +75,7 @@ export function HouseholdDetailsForm({
         </h2>
 
         <div className='space-y-6'>
-          {inviteData.guests.map((guest) => (
+          {inviteData.guests.map((guest, index) => (
             <fieldset key={guest.id} className='border border-border p-5'>
               <input type='hidden' name='guestId' value={guest.id} />
               <legend className={`${headingFont} px-2 text-xl`}>
@@ -106,6 +106,8 @@ export function HouseholdDetailsForm({
                     id={`guest-${guest.id}-email`}
                     name={`guest-${guest.id}-email`}
                     type='email'
+                    placeholder={index === 0 ? undefined : t('optional')}
+                    className='placeholder:text-muted-foreground/60'
                     defaultValue={valueOrEmpty(guest.email)}
                   />
                 </div>

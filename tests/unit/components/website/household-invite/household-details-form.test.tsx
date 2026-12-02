@@ -14,10 +14,17 @@ const household = {
   country: null,
 }
 
-function renderForm(overrides: Partial<typeof household> = {}) {
+const guest = (id: number, firstName: string) => ({
+  id,
+  firstName,
+  lastName: 'Graber',
+  email: null,
+})
+
+function renderForm(overrides: Partial<typeof household> = {}, guests = [guest(1, 'Brady')]) {
   const inviteData = {
     household: { ...household, ...overrides },
-    guests: [],
+    guests,
   } as unknown as HouseholdInviteData
   render(<HouseholdDetailsForm inviteData={inviteData} action={jest.fn()} inviteHref='/back' />)
 }
@@ -113,5 +120,18 @@ describe('HouseholdDetailsForm address', () => {
     await waitFor(() => expect(mockFetch).toHaveBeenCalled())
     expect(screen.getByLabelText('city')).toHaveValue('')
     expect(screen.getByLabelText('country')).toHaveValue('')
+  })
+})
+
+describe('HouseholdDetailsForm guest emails', () => {
+  it('should mark every email after the first guest as optional', () => {
+    renderForm({}, [guest(1, 'Brady'), guest(2, 'Chandler'), guest(3, 'Sam')])
+
+    const emails = screen.getAllByLabelText('email')
+    expect(emails.map((input) => input.getAttribute('placeholder'))).toEqual([
+      null,
+      'optional',
+      'optional',
+    ])
   })
 })

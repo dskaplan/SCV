@@ -27,6 +27,7 @@
     "firstName": "First name",
     "lastName": "Last name",
     "email": "Email",
+    "optional": "Optional",
     "phone": "Phone",
     "mailingAddress": "Mailing address",
     "streetAddress": "Street address",
