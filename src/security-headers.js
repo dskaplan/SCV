@@ -74,6 +74,8 @@ export function buildSecurityHeaders({ isDev = false } = {}) {
     // Legacy equivalent of frame-ancestors 'none' for older browsers.
     { key: 'X-Frame-Options', value: 'DENY' },
     { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+    // Keep every response (pages, images, PDFs, API) out of search engines and caches.
+    { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive, nosnippet, noimageindex' },
     {
       key: 'Permissions-Policy',
       value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',

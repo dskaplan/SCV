@@ -18,6 +18,7 @@ describe('buildSecurityHeaders', () => {
       expect(headers['Permissions-Policy']).toContain(`${feature}=()`)
     }
     expect(headers['Content-Security-Policy']).toBeDefined()
+    expect(headers['X-Robots-Tag']).toBe('noindex, nofollow, noarchive, nosnippet, noimageindex')
   })
 })
 

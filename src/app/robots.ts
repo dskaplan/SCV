@@ -1,13 +1,9 @@
 import type { MetadataRoute } from 'next'
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
-
+// Private wedding site: ask every crawler to stay out. X-Robots-Tag (security-headers.js) and the
+// root layout's robots metadata back this up for crawlers that skip robots.txt.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: '*',
-      allow: '/',
-    },
-    sitemap: `${siteUrl}/sitemap.xml`,
+    rules: { userAgent: '*', disallow: '/' },
   }
 }
