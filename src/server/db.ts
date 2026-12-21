@@ -10,7 +10,12 @@ const globalForPrisma = globalThis as unknown as {
 
 // Use DIRECT_URL for connection pooling if available, otherwise fall back to DATABASE_URL
 const connectionString = env.DIRECT_URL ?? env.DATABASE_URL
-const pool = new Pool({ connectionString })
+// A frozen Vercel instance can wake up holding dead connections; without limits, queries on them hang.
+const pool = new Pool({
+  connectionString,
+  connectionTimeoutMillis: 5_000,
+  query_timeout: 10_000,
+})
 const adapter = new PrismaPg(pool)
 
 export const db =
