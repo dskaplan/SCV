@@ -242,7 +242,7 @@ test.describe('Guest List Drawer - Managing Members', () => {
     await expect(page.getByRole('button', { name: /save members/i })).toBeDisabled()
 
     // Should show a validation message
-    await expect(page.getByText(/must include a first and last name/i)).toBeVisible()
+    await expect(page.getByText(/must include a first name/i)).toBeVisible()
   })
 
   test('should remove a member from the household', async ({ page }) => {
