@@ -26,6 +26,15 @@ describe('householdNameLines', () => {
     expect(householdNameLines([ada, grace])).toEqual(['Ada Lovelace & Grace Hopper'])
   })
 
+  it.each([
+    { firstName: 'Plus', lastName: 'One' },
+    { firstName: 'Plus one', lastName: '' },
+  ])('shows "& Guest" for "$firstName $lastName" not marked as a tag-along', (name) => {
+    expect(householdNameLines([ada, { ...name, isTagAlong: false }])).toEqual([
+      'Ada Lovelace & Guest',
+    ])
+  })
+
   it('treats a blank plus-one as an unnamed guest', () => {
     const blank = { firstName: '', lastName: '', isTagAlong: true }
     expect(householdNameLines([ada, blank])).toEqual(['Ada Lovelace & Guest'])
