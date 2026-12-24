@@ -231,10 +231,22 @@ describe('HouseholdMembersModal', () => {
       members: [makeMember({ firstName: '', lastName: '' })],
     })
 
-    expect(
-      screen.getByText('Each household member must include a first and last name.')
-    ).toBeInTheDocument()
+    expect(screen.getByText('Each household member must include a first name.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save members' })).toBeDisabled()
+  })
+
+  it('saves an unnamed plus-one without a last name', async () => {
+    const plusOne = makeMember({
+      firstName: 'Plus One',
+      lastName: '',
+      isPrimaryContact: false,
+      isTagAlong: true,
+    })
+    const { onSave } = renderModal({ members: [makeMember(), plusOne] })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save members' }))
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith([makeMember(), plusOne]))
   })
 
   it('shows validation error when no primary is set', () => {

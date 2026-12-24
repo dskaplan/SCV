@@ -83,12 +83,8 @@ export function HouseholdMembersModal(props: Readonly<HouseholdMembersModalProps
       return 'A household must include at least one non-tag-along member.'
     }
 
-    if (
-      draftMembers.some(
-        (member) => member.firstName.trim().length === 0 || member.lastName.trim().length === 0
-      )
-    ) {
-      return 'Each household member must include a first and last name.'
+    if (draftMembers.some((member) => member.firstName.trim().length === 0)) {
+      return 'Each household member must include a first name.'
     }
 
     if (primaryCount !== 1) {

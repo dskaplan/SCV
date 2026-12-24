@@ -872,9 +872,7 @@ describe('GuestsView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Manage members' }))
     fireEvent.click(screen.getByRole('button', { name: /add guest/i }))
 
-    expect(
-      screen.getByText('Each household member must include a first and last name.')
-    ).toBeInTheDocument()
+    expect(screen.getByText('Each household member must include a first name.')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Save members' }))
 
