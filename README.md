@@ -58,7 +58,7 @@ OSWP is an AI-native, self-hostable wedding planning platform. It handles guest 
 | API | tRPC v11 |
 | Database | PostgreSQL via Prisma v7 |
 | Auth | Better Auth (self-hosted, open source) |
-| AI | Claude (Anthropic) via Etta agent |
+| AI | OpenAI via Etta agent |
 | Styling | Tailwind CSS + shadcn/ui |
 | Validation | Zod v4 |
 | Storage | Vercel Blob (optional) |
@@ -72,7 +72,7 @@ OSWP is an AI-native, self-hostable wedding planning platform. It handles guest 
 
 - Node.js v18+
 - PostgreSQL (or a [Supabase](https://supabase.com/) free-tier project)
-- An [Anthropic API key](https://console.anthropic.com/) (optional — only needed for Etta)
+- An [OpenAI API key](https://platform.openai.com/api-keys) (optional — only needed for Etta)
 
 ### 1. Clone and install
 
@@ -113,7 +113,7 @@ GOOGLE_CLIENT_SECRET=""
 BLOB_READ_WRITE_TOKEN=""
 
 # Etta AI assistant
-ANTHROPIC_API_KEY=""
+OPENAI_API_KEY=""
 ```
 
 ### 3. Set up the database

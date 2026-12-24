@@ -1,10 +1,8 @@
-import { anthropic } from '@ai-sdk/anthropic'
+import { openai } from '@ai-sdk/openai'
 
-/** Web search for Etta, using Anthropic's native web search tool. */
+/** Web search for Etta, using OpenAI's native web search tool. */
 export function getResearchTools() {
   return {
-    web_search: anthropic.tools.webSearch_20250305({
-      maxUses: 3,
-    }),
+    web_search: openai.tools.webSearch(),
   }
 }

@@ -26,7 +26,7 @@ OSWP is an AI-native, self-hostable wedding planning platform. It handles guest 
 | **API** | tRPC v11, Zod validation |
 | **Database** | PostgreSQL, Prisma ORM |
 | **Authentication** | Better Auth (self-hosted, open source) |
-| **AI** | Claude (Anthropic) via Etta — AI wedding assistant |
+| **AI** | OpenAI via Etta — AI wedding assistant |
 | **Styling** | Tailwind CSS, shadcn/ui |
 | **Testing** | Jest, React Testing Library |
 

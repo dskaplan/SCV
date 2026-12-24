@@ -6,7 +6,7 @@ const mockResolveEttaContext = jest.fn()
 const mockGetPlannerTools = jest.fn()
 const mockGetConciergeTools = jest.fn()
 const mockBuildSystemPrompt = jest.fn()
-const mockAnthropic = jest.fn()
+const mockOpenAI = jest.fn()
 const mockStreamText = jest.fn()
 
 jest.mock('~/lib/etta/utils/resolve-context', () => ({
@@ -25,8 +25,8 @@ jest.mock('~/lib/etta/utils/build-system-prompt', () => ({
   buildSystemPrompt: (...args: unknown[]) => mockBuildSystemPrompt(...args),
 }))
 
-jest.mock('@ai-sdk/anthropic', () => ({
-  anthropic: (...args: unknown[]) => mockAnthropic(...args),
+jest.mock('@ai-sdk/openai', () => ({
+  openai: (...args: unknown[]) => mockOpenAI(...args),
 }))
 
 jest.mock('ai', () => ({
@@ -64,7 +64,7 @@ const lastStreamTextArgs = (): StreamTextArgs =>
   mockStreamText.mock.calls.at(-1)?.[0] as StreamTextArgs
 
 describe('runEttaAgent', () => {
-  const originalApiKey = process.env.ANTHROPIC_API_KEY
+  const originalApiKey = process.env.OPENAI_API_KEY
 
   beforeEach(() => {
     jest.clearAllMocks()
@@ -91,15 +91,15 @@ describe('runEttaAgent', () => {
 
   afterAll(() => {
     if (originalApiKey === undefined) {
-      delete process.env.ANTHROPIC_API_KEY
+      delete process.env.OPENAI_API_KEY
       return
     }
 
-    process.env.ANTHROPIC_API_KEY = originalApiKey
+    process.env.OPENAI_API_KEY = originalApiKey
   })
 
-  it('throws a clear configuration error when ANTHROPIC_API_KEY is missing', async () => {
-    delete process.env.ANTHROPIC_API_KEY
+  it('throws a clear configuration error when OPENAI_API_KEY is missing', async () => {
+    delete process.env.OPENAI_API_KEY
 
     await expect(
       runEttaAgent({
@@ -108,15 +108,15 @@ describe('runEttaAgent', () => {
         authz: { userId: 'user-1', activeOrganization: null },
         messages: [{ role: 'user', content: 'hello' }],
       })
-    ).rejects.toThrow('Etta is not configured: ANTHROPIC_API_KEY is missing')
+    ).rejects.toThrow('Etta is not configured: OPENAI_API_KEY is missing')
 
-    expect(mockAnthropic).not.toHaveBeenCalled()
+    expect(mockOpenAI).not.toHaveBeenCalled()
     expect(mockStreamText).not.toHaveBeenCalled()
   })
 
   describe('couple-bot actor', () => {
     beforeEach(() => {
-      process.env.ANTHROPIC_API_KEY = 'test-key'
+      process.env.OPENAI_API_KEY = 'test-key'
       mockResolveEttaContext.mockResolvedValue({
         weddingId: 'wedding-1',
         ettaActorId: 'etta-1',
@@ -176,7 +176,7 @@ describe('runEttaAgent', () => {
 
   describe('toolsetMode: memory-only', () => {
     beforeEach(() => {
-      process.env.ANTHROPIC_API_KEY = 'test-key'
+      process.env.OPENAI_API_KEY = 'test-key'
       mockGetPlannerTools.mockReturnValue({
         memory_read: { kind: 'memory' },
         memory_write: { kind: 'memory' },
@@ -222,7 +222,7 @@ describe('runEttaAgent', () => {
 
   describe('PostHog AI observability', () => {
     beforeEach(() => {
-      process.env.ANTHROPIC_API_KEY = 'test-key'
+      process.env.OPENAI_API_KEY = 'test-key'
       delete process.env.ETTA_MODEL
       mockStreamText.mockReturnValue({ toUIMessageStreamResponse: jest.fn() })
     })
@@ -278,7 +278,7 @@ describe('runEttaAgent', () => {
         properties: {
           wedding_id: 'wedding-1',
           persona: 'couple',
-          model: 'claude-haiku-4-5',
+          model: 'gpt-6-luna',
           toolset_mode: 'full',
           environment: 'test',
         },
@@ -338,7 +338,7 @@ describe('runEttaAgent', () => {
 
   describe('tool failures', () => {
     const run = async () => {
-      process.env.ANTHROPIC_API_KEY = 'test-key'
+      process.env.OPENAI_API_KEY = 'test-key'
       mockStreamText.mockReturnValue({})
       await runEttaAgent({
         actor: 'couple',
@@ -391,7 +391,7 @@ describe('runEttaAgent', () => {
       })
 
     beforeEach(() => {
-      process.env.ANTHROPIC_API_KEY = 'test-key'
+      process.env.OPENAI_API_KEY = 'test-key'
       delete process.env.ETTA_MODEL
       mockStreamText.mockReturnValue({ toUIMessageStreamResponse: jest.fn() })
     })
@@ -400,29 +400,26 @@ describe('runEttaAgent', () => {
       process.env.ETTA_MODEL = originalModel
     })
 
-    it('should call Claude Haiku 4.5 directly on the Anthropic API by default', async () => {
+    it('should call GPT-6 Luna on the OpenAI API by default', async () => {
       await runCoupleRequest()
 
-      expect(mockAnthropic).toHaveBeenCalledWith('claude-haiku-4-5')
+      expect(mockOpenAI).toHaveBeenCalledWith('gpt-6-luna')
     })
 
-    it('should give Claude Haiku 4.5 a thinking token budget', async () => {
+    it('should not leave guest data stored at OpenAI and should cap web searches', async () => {
       await runCoupleRequest()
 
       expect(lastStreamTextArgs().providerOptions).toEqual({
-        anthropic: { thinking: { type: 'enabled', budgetTokens: 5000 } },
+        openai: { store: false, maxToolCalls: 3 },
       })
     })
 
-    it('should use the model set in ETTA_MODEL with adaptive thinking', async () => {
-      process.env.ETTA_MODEL = 'claude-opus-5-5'
+    it('should use the model set in ETTA_MODEL', async () => {
+      process.env.ETTA_MODEL = 'gpt-6.1-terra'
 
       await runCoupleRequest()
 
-      expect(mockAnthropic).toHaveBeenCalledWith('claude-opus-5-5')
-      expect(lastStreamTextArgs().providerOptions).toEqual({
-        anthropic: { thinking: { type: 'adaptive' } },
-      })
+      expect(mockOpenAI).toHaveBeenCalledWith('gpt-6.1-terra')
     })
   })
 })

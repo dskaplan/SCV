@@ -1,15 +1,13 @@
-const mockWebSearch = jest.fn((options: unknown) => ({ type: 'web_search', options }))
+const mockWebSearch = jest.fn(() => ({ type: 'web_search' }))
 
-jest.mock('@ai-sdk/anthropic', () => ({
-  anthropic: { tools: { webSearch_20250305: (options: unknown) => mockWebSearch(options) } },
+jest.mock('@ai-sdk/openai', () => ({
+  openai: { tools: { webSearch: () => mockWebSearch() } },
 }))
 
 import { getResearchTools } from '~/lib/etta/tools/research'
 
 describe('getResearchTools', () => {
-  it("should give Etta Anthropic's native web search", () => {
-    const tools = getResearchTools()
-
-    expect(tools.web_search).toEqual({ type: 'web_search', options: { maxUses: 3 } })
+  it("should give Etta OpenAI's native web search", () => {
+    expect(getResearchTools().web_search).toEqual({ type: 'web_search' })
   })
 })
