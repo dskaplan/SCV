@@ -3,9 +3,8 @@ import type { FieldErrors, FieldValues, Resolver } from 'react-hook-form'
 import type { z } from 'zod'
 
 /**
- * react-hook-form resolver for zod 4 schemas. The zodResolver in
- * @hookform/resolvers v3 throws on zod 4 errors instead of mapping them to
- * fields, so parse here and report the first issue per top-level field.
+ * react-hook-form resolver that reports the first issue per top-level field.
+ * Forms with nested fields need zodResolver from @hookform/resolvers instead.
  */
 export const zodFormResolver =
   <TValues extends FieldValues>(schema: z.ZodType<TValues, TValues>): Resolver<TValues> =>

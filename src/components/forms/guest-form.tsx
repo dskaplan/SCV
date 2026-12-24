@@ -227,8 +227,16 @@ export default function GuestForm({ events, prefillFormData }: GuestFormProps) {
     }
   }
 
+  // The failing field may be scrolled out of view
+  const onInvalid = () => {
+    toast.error('Please fix the form errors')
+  }
+
   // Watch householdId outside conditional for React Hook rules
   const householdId = watch('householdId')
+
+  // react-hook-form puts errors about the whole array under `root`
+  const guestPartyError = errors.guestParty?.root?.message ?? errors.guestParty?.message
 
   // Combined loading state from mutations
   const isLoading = isSubmitting || createMutation.isPending || updateMutation.isPending
@@ -242,7 +250,7 @@ export default function GuestForm({ events, prefillFormData }: GuestFormProps) {
 
   return (
     <SidePaneWrapper>
-      <form className='flex h-full flex-col' onSubmit={handleSubmit(onSubmit)}>
+      <form className='flex h-full flex-col' onSubmit={handleSubmit(onSubmit, onInvalid)}>
         {/* Header */}
         <div className='flex items-center justify-between border-b bg-background p-6'>
           <h1 className='mr-4 truncate font-bold text-2xl'>{getTitle()}</h1>
@@ -269,9 +277,9 @@ export default function GuestForm({ events, prefillFormData }: GuestFormProps) {
         {/* Scrollable Content */}
         <div className='flex-1 overflow-y-auto pb-32'>
           {/* Display validation error for guestParty array */}
-          {errors.guestParty && typeof errors.guestParty.message === 'string' && (
+          {guestPartyError && (
             <div className='mx-6 mt-4 rounded-lg border border-destructive bg-destructive/10 p-4'>
-              <p className='font-medium text-destructive text-sm'>{errors.guestParty.message}</p>
+              <p className='font-medium text-destructive text-sm'>{guestPartyError}</p>
             </div>
           )}
 

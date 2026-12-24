@@ -207,7 +207,9 @@ export const GuestNameForm = ({
             <Label htmlFor={`guest${guestIndex}-email`}>Email</Label>
             <Input
               id={`guest${guestIndex}-email`}
-              {...register(`guestParty.${guestIndex}.email`)}
+              {...register(`guestParty.${guestIndex}.email`, {
+                setValueAs: (value: string | null) => value || null,
+              })}
               type='email'
               className={guestErrors?.email ? 'border-destructive' : ''}
             />
