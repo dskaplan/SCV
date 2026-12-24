@@ -1,8 +1,8 @@
 /**
  * Etta Agent — Core streamText() orchestrator
  *
- * Calls Claude directly on the Anthropic API (ANTHROPIC_API_KEY).
- * Configure the model via ETTA_MODEL (e.g. "claude-opus-5-5"); see ~/lib/etta/model.
+ * Calls the OpenAI API directly (OPENAI_API_KEY).
+ * Configure the model via ETTA_MODEL (e.g. "gpt-6.1-terra"); see ~/lib/etta/model.
  *
  * Authorization and attribution contract (must remain true):
  * 1) Permission checks execute as the acting signed-in user (ctx.authz/role-based authz).
@@ -12,7 +12,7 @@
  * still preserving an agent-specific audit trail for observability and governance.
  */
 
-import { anthropic } from '@ai-sdk/anthropic'
+import { openai } from '@ai-sdk/openai'
 import { TRPCError } from '@trpc/server'
 import { getHTTPStatusCodeFromError } from '@trpc/server/http'
 import { isStepCount, streamText } from 'ai'
@@ -31,30 +31,19 @@ import {
 } from '~/server/infrastructure/observability/ai-telemetry'
 import { captureServerException } from '~/server/infrastructure/observability/capture-exception'
 
-// Models from before adaptive thinking (Claude 4.6) take a thinking token budget;
-// newer models reject a budget and use adaptive thinking instead.
-const BUDGET_THINKING_MODELS = ['claude-haiku-4-5', 'claude-sonnet-4-5', 'claude-opus-4-5']
-
 function assertEttaRuntimeConfig() {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    throw new Error('Etta is not configured: ANTHROPIC_API_KEY is missing')
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error('Etta is not configured: OPENAI_API_KEY is missing')
   }
 }
 
-function getAnthropicThinkingOptions(modelId: string) {
-  if (BUDGET_THINKING_MODELS.some((m) => modelId.startsWith(m))) {
-    return {
-      anthropic: {
-        thinking: { type: 'enabled' as const, budgetTokens: 5000 },
-      },
-    }
-  }
-
-  return {
-    anthropic: {
-      thinking: { type: 'adaptive' as const },
-    },
-  }
+const PROVIDER_OPTIONS = {
+  openai: {
+    // OpenAI keeps responses by default; these contain guest details.
+    store: false,
+    // Counts OpenAI's built-in tools only, i.e. web search.
+    maxToolCalls: 3,
+  },
 }
 
 const MEMORY_TOOL_NAMES = ['memory_read', 'memory_write'] as const
@@ -88,8 +77,7 @@ export async function runEttaAgent(req: EttaRequest) {
   const system = buildSystemPrompt(ctx, { toolsetMode })
 
   const modelId = getEttaModelId()
-  const model = anthropic(modelId)
-  const providerOptions = getAnthropicThinkingOptions(modelId)
+  const model = openai(modelId)
 
   // Log inbound request
   const userMessage = messages.at(-1)
@@ -140,7 +128,7 @@ export async function runEttaAgent(req: EttaRequest) {
     messages,
     tools,
     stopWhen: isStepCount(10),
-    providerOptions,
+    providerOptions: PROVIDER_OPTIONS,
     runtimeContext,
     // Spans per generation, step, and tool call go to PostHog AI observability
     // (registered in instrumentation.ts). Prompts, outputs, and tool calls are

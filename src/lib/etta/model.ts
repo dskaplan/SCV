@@ -1,7 +1,7 @@
 /**
- * Which Claude model Etta talks to, called directly on the Anthropic API.
- * Override with ETTA_MODEL using an Anthropic model ID (e.g. "claude-opus-5-5").
+ * Which OpenAI model Etta talks to, called directly on the OpenAI API.
+ * Override with ETTA_MODEL using an OpenAI model ID (e.g. "gpt-6.1-terra").
  */
-export const ETTA_DEFAULT_MODEL = 'claude-haiku-4-5'
+export const ETTA_DEFAULT_MODEL = 'gpt-6-luna'
 
 export const getEttaModelId = (): string => process.env.ETTA_MODEL || ETTA_DEFAULT_MODEL

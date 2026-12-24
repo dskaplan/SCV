@@ -32,7 +32,6 @@
     "prepare": "husky || true"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.102",
     "@ai-sdk/openai": "^4.0.114",
     "@ai-sdk/otel": "^1.0.169",
     "@ai-sdk/react": "^4.0.173",

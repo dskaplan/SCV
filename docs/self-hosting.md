@@ -16,7 +16,7 @@ All paths require:
 
 - **PostgreSQL 14+** — database
 - **Node.js 18+** — required for local dev; not needed for Docker/Vercel deploys
-- An **Anthropic API key** — optional, only needed for Etta AI assistant
+- An **OpenAI API key** — optional, only needed for Etta AI assistant
 
 ---
 
@@ -69,14 +69,14 @@ Add a [Vercel Blob store](https://vercel.com/docs/storage/vercel-blob) from your
 ### Optional: Enable Etta AI assistant
 
 ```bash
-ANTHROPIC_API_KEY="sk-ant-..."
+OPENAI_API_KEY="sk-..."
 JWT_SECRET="your-jwt-secret"   # openssl rand -base64 32
 ```
 
-Etta uses Claude Haiku 4.5 by default. To use a different Claude model, set an Anthropic model ID:
+Etta uses GPT-6 Luna by default. To use a different OpenAI model, set its model ID:
 
 ```bash
-ETTA_MODEL="claude-opus-5-5"
+ETTA_MODEL="gpt-6.1-terra"
 ```
 
 ---
@@ -221,8 +221,8 @@ flyctl ssh console -C "npx prisma db push"
 | `DIRECT_URL` | Recommended | Direct (non-pooled) PostgreSQL URL — required for migrations |
 | `BETTER_AUTH_SECRET` | Yes | Session secret — `openssl rand -base64 32` |
 | `NEXT_PUBLIC_APP_URL` | Yes | Your public URL (e.g. `https://wedding.yourdomain.com`) |
-| `ANTHROPIC_API_KEY` | No | Enables Etta AI assistant |
-| `ETTA_MODEL` | No | Anthropic model ID for Etta (default: `claude-haiku-4-5`) |
+| `OPENAI_API_KEY` | No | Enables Etta AI assistant |
+| `ETTA_MODEL` | No | OpenAI model ID for Etta (default: `gpt-6-luna`) |
 | `JWT_SECRET` | No | Required if Etta is enabled — `openssl rand -base64 32` |
 | `BLOB_READ_WRITE_TOKEN` | No | Vercel Blob — enables vendor file uploads |
 | `AWS_S3_BUCKET_NAME` | No | S3 bucket — alternative to Vercel Blob for file storage |
